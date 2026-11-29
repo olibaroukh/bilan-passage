@@ -1844,6 +1844,8 @@ async function reloadKpiDefaults() {
 // 27/11/2026 : périmètre de l'animateur connecté (fourni par le serveur : ses magasins + remplacements en cours).
 // Olivier (tout le réseau) garde le choix libre ; un AR ne voit plus que son nom (et ceux qu'il remplace).
 let perimetreAR = null;
+// 29/11/2026 : après une connexion, le périmètre change (ex. franchisée, AR) → listes et magasins rechargés
+async function apresConnexionAR() { try { await loadMagasins(); } catch (e) { console.error('périmètre après connexion', e); } }
 async function chargerPerimetreAR() {
   try {
     const relay = (params && params.relay) || 'https://zimbra-relay.oli-baroukh.workers.dev';
@@ -2230,6 +2232,7 @@ async function recapLogin() {
     if (!resp.ok || data.error) throw new Error(data.error || ('Erreur ' + resp.status));
     arSession = { token: data.sessionToken, ar: data.ar, exp: Date.now() + data.expiresInMs };
     localStorage.setItem('bilan_ar_session', JSON.stringify(arSession));
+    apresConnexionAR();
     passEl.value = '';
     if (currentMag) loadStoreRecap(currentMag.code);
   } catch (e) {
@@ -5559,6 +5562,7 @@ async function doArLogin() {
     if (!resp.ok || data.error) throw new Error(data.error || ('Erreur ' + resp.status));
     arSession = { token: data.sessionToken, ar: data.ar, exp: Date.now() + data.expiresInMs };
     localStorage.setItem('bilan_ar_session', JSON.stringify(arSession));
+    apresConnexionAR();
     document.getElementById('analyse-login-pass').value = '';
     initAnalyseScreen();
   } catch(e) {
@@ -6218,6 +6222,7 @@ async function checklistLogin() {
     if (!resp.ok || data.error) throw new Error(data.error || ('Erreur ' + resp.status));
     arSession = { token: data.sessionToken, ar: data.ar, exp: Date.now() + data.expiresInMs };
     localStorage.setItem('bilan_ar_session', JSON.stringify(arSession));
+    apresConnexionAR();
     document.getElementById('checklist-login-pass').value = '';
     await checklistRefresh();
     showToast('Checklist chargée ✓');
