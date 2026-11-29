@@ -1794,6 +1794,7 @@ async function loadMagasins() {
       {code:"FRE",libelle:"Fresnes",email:"fresnes@opticalcenter.fr",manager:"Marc",eff_opt:3,eff_audio:1,eff_theo:4,animateur:"Olivier"},
     ];
   }
+  await chargerPerimetreAR();
   populateARSelect();
   populateHistoryFilter();
   populateMyARSelect();
@@ -1840,8 +1841,22 @@ async function reloadKpiDefaults() {
   showToast(`Référentiel KPI rechargé — ${KPI_DEFAULTS.length} indicateurs ✓`);
 }
 
+// 27/11/2026 : périmètre de l'animateur connecté (fourni par le serveur : ses magasins + remplacements en cours).
+// Olivier (tout le réseau) garde le choix libre ; un AR ne voit plus que son nom (et ceux qu'il remplace).
+let perimetreAR = null;
+async function chargerPerimetreAR() {
+  try {
+    const relay = (params && params.relay) || 'https://zimbra-relay.oli-baroukh.workers.dev';
+    const r = await fetch(relay + '/mon-perimetre', { cache: 'no-store' });
+    perimetreAR = r.ok ? await r.json() : null;
+  } catch (e) { perimetreAR = null; }
+  return perimetreAR;
+}
+function arLimite() { return perimetreAR && perimetreAR.ok && !perimetreAR.tout ? new Set(perimetreAR.ars || []) : null; }
 function getARList() {
   const ars = [...new Set(magasins.map(m => m.animateur))].sort();
+  const lim = arLimite();
+  if (lim) return ars.filter(a => lim.has(a));
   return ['Olivier (tout le réseau)', ...ars.filter(a => a !== 'Olivier')];
 }
 
@@ -1871,6 +1886,8 @@ function populateARSelect() {
     opt.textContent = ar;
     sel.appendChild(opt);
   });
+  // Animateur limité à un seul nom : présélectionné d'office
+  if (arLimite() && getARList().length === 1) currentAR = getARList()[0];
   // Restaure le filtre AR de convenance choisi lors d'une session précédente.
   if (currentAR && getARList().includes(currentAR)) {
     sel.value = currentAR;
