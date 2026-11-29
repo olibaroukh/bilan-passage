@@ -947,7 +947,7 @@ function loadLogo() {
 }
 
 // ── VERSION APP ── (incrémenter à chaque mise à jour notable, pour déclencher l'invite de rechargement)
-const APP_VERSION = '2026.11.29-2'; // à bumper avec SW_VERSION (sw.js) ET version.json à chaque déploiement
+const APP_VERSION = '2026.11.29-3'; // à bumper avec SW_VERSION (sw.js) ET version.json à chaque déploiement
 
 // Token pour la route /store-bilan du Worker (persistance D1, doit correspondre à STORE_SECRET dans worker.js)
 const STORE_SECRET = 'OC-bilan-store-2026';
@@ -1898,6 +1898,9 @@ function populateARSelect() {
     sel.value = currentAR;
     onARChange();
   }
+  // 29/11/2026 : un seul choix possible (AR seul sur son secteur) → sélecteur masqué ; il réapparaît pendant un
+  // remplacement ou pour un périmètre couvrant plusieurs animateurs (direction franchise, directeur pays, franchisé…)
+  const bloc = sel.closest('.select-section'); if (bloc) bloc.style.display = (arLimite() && getARList().length === 1) ? 'none' : '';
 }
 
 function onARChange() {
