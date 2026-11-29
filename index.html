@@ -1850,13 +1850,16 @@ async function chargerPerimetreAR() {
     const r = await fetch(relay + '/mon-perimetre', { cache: 'no-store' });
     perimetreAR = r.ok ? await r.json() : null;
   } catch (e) { perimetreAR = null; }
+  // Magasins hors périmètre retirés de l'appli (AR, directeur pays, direction internationale / franchise, franchisé)
+  if (perimetreAR && perimetreAR.ok && !perimetreAR.tout && Array.isArray(perimetreAR.codes)) {
+    const vus = new Set(perimetreAR.codes.map(String)); magasins = magasins.filter(m => vus.has(String(m.code)));
+  }
   return perimetreAR;
 }
 function arLimite() { return perimetreAR && perimetreAR.ok && !perimetreAR.tout ? new Set(perimetreAR.ars || []) : null; }
 function getARList() {
   const ars = [...new Set(magasins.map(m => m.animateur))].sort();
-  const lim = arLimite();
-  if (lim) return ars.filter(a => lim.has(a));
+  if (arLimite()) return ars.filter(Boolean);
   return ['Olivier (tout le réseau)', ...ars.filter(a => a !== 'Olivier')];
 }
 
