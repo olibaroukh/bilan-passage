@@ -176,6 +176,17 @@ function htmlAtteint(F,p,o,au){
   }else h+=`<div class="piste"><b>2. Pas de volume supplémentaire nécessaire</b>Sur le papier, les leviers prix suffisent. À toi de juger s’ils sont réalistes.</div>`;
   return h+`<div class="hint">Ordres de grandeur : on suppose les leviers prix atteints sans perdre de ventes. Volume supplémentaire calculé au panier cible (optique) et au prix moyen prothèse cible (audio).</div></div>`;
 }
+function htmlEffectif(etp,o){
+  if(!(etp>0&&o>0)||String(S.code).startsWith('OCM-'))return '';
+  const cible=Math.max(3.5,o/275),ec=etp-cible,r=x=>fr(Math.round(x*10)/10,1);
+  let v;
+  if(ec>=0.1)v=`<b>Sur-effectif de ${r(ec)} ETP</b><br>Ton équipe actuelle est plus étoffée que ce que demande cet objectif.`;
+  else if(ec<=-2)v=`<b>Sous-effectif de ${r(-ec)} ETP</b><br>Soit ≈ ${fr(Math.max(1,Math.round(-ec)))} personne${Math.round(-ec)>1?'s':''} à recruter ou à intégrer dans ton plan 2027 pour tenir cet objectif.`;
+  else v=`<b>Effectif en phase avec cet objectif</b>`;
+  return `<div class="card"><h2>Effectif</h2><p class="sub">1 ETP pour 275 k€ de CA, avec un minimum de 3,5 ETP.</p>
+   <div class="row" style="gap:12px"><div><small>Effectif actuel</small><br><b>${r(etp)} ETP</b></div><div><small>Pour cet objectif</small><br><b>${r(cible)} ETP</b></div></div>
+   <div class="piste">${v}</div><div class="hint">Manager inclus, optique et audio ensemble. Chiffre indicatif tiré des fichiers RH du dernier mois.</div></div>`;
+}
 function sFiche(){
   const F=MAG.fiche,c=calcFiche(F),mois=MOIS_FR[F.moisNum-1]+' '+String(F.mois).slice(0,4);
   const lib=(REG.flatMap(r=>r.magasins).find(x=>x.code===S.code)||{}).libelle||'';
@@ -205,7 +216,7 @@ function s1(){
   const maj=()=>{const p=nb(S.projection),o=nb(S.objectif),a=nb(S.audio);let h='';
     if(p>0&&o>0){const e=(o/p-1)*100;h=`<span class="badge ${e>=7?'hi':''}">${e>=0?'+':''}${fr(e,1)} % par rapport à ta projection 2026</span>`}
     $('#evo').innerHTML=h;
-    $('#atteint').innerHTML=m.fiche&&ficheOk()?htmlAtteint(m.fiche,p,o,a):'';
+    $('#atteint').innerHTML=(m.fiche&&ficheOk()?htmlAtteint(m.fiche,p,o,a):'')+htmlEffectif(m.etp,o);
     if(o>0&&a!=null)$('#audh').innerHTML=(m.partAudio!=null?'Rappel 2026 : l’audio représente '+fr(m.partAudio,1)+' % de ton CA (≈ '+fr(m.projectionAudio)+' k€).<br>':'')+'En 2027, l’audio représenterait <b>'+fr(a/o*100,1)+' %</b> de ton objectif.'};
   [['f-proj','projection'],['f-obj','objectif'],['f-aud','audio']].forEach(([id,k])=>{$('#'+id).oninput=e=>{S[k]=e.target.value;save();maj()}});maj();
 }
