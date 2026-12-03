@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Objectifs 2027 · Administration</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--red:#B5121B;--dark:#1D1D1B;--pink:#FBEFEF;--grey:#6E6E6E}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Montserrat',Arial,sans-serif;background:var(--pink);color:var(--dark)}
+header{background:var(--dark);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px}
+header img{height:42px;background:#fff;border-radius:8px;padding:3px 5px}
+header h1{font-size:18px;font-weight:800;flex:1}
+main{max-width:1200px;margin:0 auto;padding:20px}
+.card{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+input,button{font:inherit}
+input[type=text],input[type=password]{width:100%;padding:12px;border:2px solid #e2d4d4;border-radius:10px;font-size:16px;margin:6px 0 12px}
+button{padding:11px 18px;border:0;border-radius:10px;font-weight:700;cursor:pointer;background:var(--red);color:#fff;font-size:15px}
+button.sec{background:var(--pink);color:var(--red)}button.dng{background:#fff;color:var(--red);border:2px solid var(--red)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.kpi{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.kpi div{background:var(--pink);border-radius:12px;padding:12px 18px;font-size:13px;font-weight:600;color:var(--grey)}
+.kpi b{display:block;font-size:26px;font-weight:800;color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--dark);color:#fff;text-align:left;padding:9px 10px;position:sticky;top:0}
+td{padding:9px 10px;border-bottom:1px solid #eee;vertical-align:top}
+td.n{text-align:right;white-space:nowrap}
+.wrap{overflow:auto;max-height:62vh;border-radius:10px}
+.err{color:#8A0D14;font-weight:600;margin-bottom:10px}
+.mq{color:var(--grey);font-size:13px;line-height:1.7}
+h3{margin:0 0 10px;font-size:16px}
+</style>
+</head>
+<body>
+<header><img src="../logo_oc.png" alt="Optical Center"><h1>Objectifs 2027 · Administration</h1><button class="sec" id="out" style="display:none">Déconnexion</button></header>
+<main>
+<div class="card" id="login" style="max-width:420px;margin:40px auto;display:none">
+  <h3>Connexion (Zimbra)</h3><div class="err" id="lerr"></div>
+  <label>Adresse mail</label><input type="text" id="u" autocomplete="username">
+  <label>Mot de passe</label><input type="password" id="p" autocomplete="current-password">
+  <button id="go" style="width:100%">Se connecter</button>
+</div>
+<div id="adm" style="display:none">
+  <div class="kpi" id="kpi"></div>
+  <div class="bar"><button id="xl">Exporter Excel</button><button class="sec" id="rf">Actualiser</button><button class="dng" id="del">Supprimer les réponses de test</button></div>
+  <div class="card"><div class="wrap"><table id="tb"></table></div></div>
+  <div class="card"><h3>Magasins sans réponse</h3><div class="mq" id="mq"></div></div>
+</div>
+</main>
+<script>
+const RELAY='https://zimbra-relay.oli-baroukh.workers.dev';
+const SK='bilan_ar_session';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fr=(n,d=0)=>Number(n).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+let D={lignes:[],manquants:[]};
+function sess(){try{const s=JSON.parse(localStorage.getItem(SK)||'null');if(s&&s.token&&(!s.exp||s.exp>Date.now()))return s}catch(e){}return null}
+function show(){const s=sess();$('#login').style.display=s?'none':'block';$('#adm').style.display=s?'block':'none';$('#out').style.display=s?'inline-block':'none';if(s)charger()}
+$('#go').onclick=async()=>{$('#lerr').textContent='';
+  try{const r=await fetch(RELAY+'/ar-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({zimbraUser:$('#u').value.trim(),zimbraPass:$('#p').value})});
+    const j=await r.json();if(!r.ok||!j.sessionToken)throw new Error(j.error||'Connexion refusée');
+    localStorage.setItem(SK,JSON.stringify({token:j.sessionToken,ar:j.ar,exp:Date.now()+(j.expiresInMs||0)}));$('#p').value='';show()}
+  catch(e){$('#lerr').textContent=e.message}};
+$('#out').onclick=()=>{localStorage.removeItem(SK);show()};
+async function call(path,opt={}){const s=sess();const r=await fetch(RELAY+'/objectifs-2027/'+path,{...opt,headers:{...(opt.headers||{}),'X-AR-Session':s.token,'Content-Type':'application/json'}});
+  const j=await r.json().catch(()=>({}));if(r.status===401||r.status===403){localStorage.removeItem(SK);show();throw new Error('Accès réservé (session expirée ou non autorisée)')}if(!r.ok||j.ok===false)throw new Error(j.error||'Erreur');return j}
+async function charger(){
+  try{D=await call('export');rendre()}catch(e){$('#lerr').textContent=e.message}}
+const lst=l=>l.separer_oui?[...(l.separer_liste||[]),l.separer_autre].filter(Boolean).join(', '):'';
+function evo(l){return l.evolution==null?null:Number(l.evolution)}
+function rendre(){
+  const L=D.lignes,tot=L.length+D.manquants.length;
+  const ev=L.map(evo).filter(x=>x!=null);const moy=ev.length?ev.reduce((a,b)=>a+b,0)/ev.length:null;
+  const sp=L.reduce((a,l)=>a+(parseFloat(l.projection2026)||0),0),so=L.reduce((a,l)=>a+(parseFloat(l.objectif2027)||0),0);
+  $('#kpi').innerHTML=`<div><b>${L.length} / ${tot}</b>réponses</div><div><b>${fr(sp)} k€</b>projection 2026</div><div><b>${fr(so)} k€</b>objectifs 2027</div><div><b>${moy==null?'—':(moy>=0?'+':'')+fr(moy,1)+' %'}</b>évolution moyenne</div>`;
+  $('#tb').innerHTML='<tr><th>Magasin</th><th>Région</th><th>Manager</th><th>Proj. 2026</th><th>Obj. 2027</th><th>Évol.</th><th>Audio 2027</th><th>Se séparer</th><th>Recrut. optique</th><th>Recrut. audio</th></tr>'+
+   L.map(l=>{const e=evo(l);return `<tr><td>${esc(l.magasin)}</td><td>${esc(l.region)}</td><td>${esc(l.manager)}</td><td class="n">${fr(l.projection2026)}</td><td class="n">${fr(l.objectif2027)}</td><td class="n">${e==null?'':(e>=0?'+':'')+fr(e,1)+' %'}</td><td class="n">${fr(l.audio2027)}</td><td>${esc(lst(l))}</td><td>${esc(l.recrut_optique)}</td><td>${esc(l.recrut_audio)}</td></tr>`}).join('');
+  $('#mq').innerHTML=D.manquants.length?D.manquants.map(m=>esc(m.magasin)+' <span style="opacity:.6">('+esc(m.region)+')</span>').join(' · '):'Tous les magasins ont répondu 🎉';
+}
+$('#rf').onclick=charger;
+$('#xl').onclick=()=>{
+  const rows=D.lignes.map(l=>{const e=evo(l);return {'Région':l.region,'Code':l.code,'Magasin':l.magasin,'Manager':l.manager,'Projection 2026 (k€)':parseFloat(l.projection2026)||0,'Projection calculée 30/11 (k€)':l.projection2026_calculee??'','Objectif CA 2027 (k€)':parseFloat(l.objectif2027)||0,'Évolution %':e==null?'':Math.round(e*10)/10,'Dont CA audio 2027 (k€)':parseFloat(l.audio2027)||0,'Base de l’objectif':l.base||'','Énergie 2027':l.energie||'','Événements perturbateurs':l.evenements||'','Veut se séparer':l.separer_oui?'Oui':'Non','Personnes concernées':lst(l),'Précisions':l.separer_precisions||'','Recrutement optique':l.recrut_optique||'','Recrutement audio':l.recrut_audio||'','Première réponse':l.cree_le||'','Dernière modif':l.maj_le||''}});
+  const ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=Object.keys(rows[0]||{a:1}).map(k=>({wch:Math.min(40,Math.max(12,k.length+2))}));
+  const ws2=XLSX.utils.json_to_sheet(D.manquants.map(m=>({'Région':m.region,'Code':m.code,'Magasin':m.magasin})));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Objectifs 2027');XLSX.utils.book_append_sheet(wb,ws2,'Sans réponse');
+  XLSX.writeFile(wb,'Objectifs_2027_'+new Date().toISOString().slice(0,10)+'.xlsx')};
+$('#del').onclick=async()=>{
+  if(!confirm('Supprimer TOUTES les réponses enregistrées ? (à faire uniquement après les tests, avant la réunion)'))return;
+  try{await call('supprimer',{method:'POST',body:JSON.stringify({tous:true})});await charger()}catch(e){alert(e.message)}};
+show();
+</script>
+</body>
+</html>

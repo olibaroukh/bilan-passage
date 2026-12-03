@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#B5121B">
+<title>Objectifs 2027 · Optical Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#B5121B;--dark:#1D1D1B;--pink:#FBEFEF;--rose:#F4B6BA;--grey:#6E6E6E;--ok:#1E5B3A}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Montserrat',-apple-system,Arial,sans-serif;background:var(--pink);color:var(--dark);min-height:100vh;padding-bottom:90px}
+header{background:var(--dark);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 16px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:10}
+header img{height:46px;background:#fff;border-radius:9px;padding:3px 5px}
+header h1{font-size:19px;font-weight:800;letter-spacing:-.2px;line-height:1.15}
+header small{display:block;font-size:12px;font-weight:600;color:var(--rose);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+#bar{height:5px;background:#3a3a38}#bar i{display:block;height:100%;width:0;background:var(--red);transition:width .4s}
+main{max-width:640px;margin:0 auto;padding:18px 16px}
+.card{background:#fff;border-radius:18px;padding:20px 18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.card h2{font-size:20px;font-weight:800;margin-bottom:4px}
+.card .sub{font-size:14px;color:var(--grey);font-weight:500;margin-bottom:14px;line-height:1.4}
+label{display:block;font-size:15px;font-weight:700;margin:16px 0 6px;line-height:1.3}
+label .opt{font-weight:500;color:var(--grey);font-size:13px}
+input[type=text],input[type=number],input[type=tel],select,textarea{width:100%;font:inherit;font-size:17px;font-weight:500;padding:13px 14px;border:2px solid #e2d4d4;border-radius:12px;background:#fff;color:var(--dark);appearance:none;-webkit-appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23B5121B' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+textarea{min-height:92px;resize:vertical;line-height:1.4}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red)}
+input:disabled,select:disabled{background:#f4eeee;color:#999}
+.unit{position:relative}.unit input{padding-right:58px}.unit span{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--grey)}
+.hint{font-size:13px;color:var(--grey);margin-top:6px;line-height:1.4;font-weight:500}
+.repere{background:var(--dark);color:#fff;border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.repere b{color:var(--rose)}
+.repere .big{font-size:28px;font-weight:800;line-height:1.1;margin:2px 0 8px}
+.repere .row{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;line-height:1.4}
+.repere .row div{flex:1;min-width:130px}
+.badge{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:20px;font-weight:800;font-size:14px;background:var(--pink);color:var(--red)}
+.badge.hi{background:#CFE8D8;color:var(--ok)}
+.choice{display:flex;gap:10px}.choice label{flex:1;margin:0;font-weight:700}
+.choice input{position:absolute;opacity:0}
+.choice span{display:block;text-align:center;padding:13px;border:2px solid #e2d4d4;border-radius:12px;font-size:16px}
+.choice input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
+.checks{margin-top:10px}
+.checks label{display:flex;align-items:center;gap:12px;margin:0 0 8px;padding:12px 14px;border:2px solid #e2d4d4;border-radius:12px;font-weight:600;font-size:16px;cursor:pointer}
+.checks input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.checks small{display:block;color:var(--grey);font-weight:500;font-size:12px}
+.checks label:has(input:checked){border-color:var(--red);background:var(--pink)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e8dede;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:20}
+.nav button{flex:1;font:inherit;font-size:17px;font-weight:800;padding:15px;border-radius:13px;border:0;cursor:pointer}
+.nav .prev{background:var(--pink);color:var(--red);flex:0 0 36%}
+.nav .next{background:var(--red);color:#fff}
+.nav button:disabled{opacity:.5}
+.err{background:#fde8e8;color:#8A0D14;border-radius:12px;padding:12px 14px;font-weight:600;font-size:14px;margin-bottom:14px;display:none;line-height:1.4}
+.merci{text-align:center;padding:50px 20px}
+.merci .diam{width:96px;height:96px;margin:0 auto 22px;background:var(--red);border-radius:22px;transform:rotate(45deg);display:flex;align-items:center;justify-content:center}
+.merci .diam i{transform:rotate(-45deg);color:#fff;font-size:44px;font-style:normal;font-weight:800}
+.merci h2{font-size:30px;font-weight:800;margin-bottom:10px}
+.merci p{font-size:17px;color:var(--grey);font-weight:500;line-height:1.5}
+.merci button{margin-top:22px;font:inherit;font-weight:700;color:var(--red);background:none;border:0;text-decoration:underline;font-size:15px}
+.spin{text-align:center;padding:40px;color:var(--grey);font-weight:600}
+@media (min-width:700px){main{padding-top:30px}}
+</style>
+</head>
+<body>
+<header><img src="../logo_oc.png" alt="Optical Center"><div><h1>Objectifs 2027<small id="hsub">Réunion managers</small></h1></div></header>
+<div id="bar"><i></i></div>
+<main id="app"><div class="spin">Chargement…</div></main>
+<div class="nav" id="nav" style="display:none"><button class="prev" id="bprev">Retour</button><button class="next" id="bnext">Suivant</button></div>
+<script>
+const RELAY='https://zimbra-relay.oli-baroukh.workers.dev';
+const P=new URLSearchParams(location.search);
+const KEY=P.get('k')||sessionStorage.getItem('obj27k')||'';
+if(P.get('k'))sessionStorage.setItem('obj27k',P.get('k'));
+const LS='obj27_brouillon';
+let REG=[],MAG=null,step=0;
+let S={region:'',code:'',manager:'',projection:'',objectif:'',audio:'',base:'',energie:'',evenements:'',sepOui:null,sepListe:[],sepAutre:'',sepPrec:'',recOpt:'',recAud:''};
+try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.S){S=Object.assign(S,d.S);step=0}}catch(e){}
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fr=(n,d=0)=>Number(n).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const nb=v=>{const n=Number(String(v).replace(/[\s ]/g,'').replace(',','.'));return isFinite(n)&&String(v).trim()!==''?n:null};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify({S}))}catch(e){}};
+async function api(path,opt){const r=await fetch(RELAY+'/objectifs-2027/'+path,opt);let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.ok===false)throw Object.assign(new Error(j.error||('Erreur '+r.status)),{code:j.code,champs:j.champs});return j}
+function setBar(){$('#bar i').style.width=(step>=4?100:step/4*100+8)+'%'}
+function erreur(m){const e=$('#err');if(e){e.textContent=m;e.style.display=m?'block':'none';if(m)scrollTo({top:0,behavior:'smooth'})}}
+
+async function init(){
+  if(!KEY){app.innerHTML='<div class="card"><h2>Lien incomplet</h2><p class="sub">Scanne le QR code affiché pendant la réunion pour ouvrir le formulaire.</p></div>';return}
+  try{const j=await api('init?k='+encodeURIComponent(KEY));REG=j.regions;render()}
+  catch(e){app.innerHTML='<div class="card"><h2>Accès impossible</h2><p class="sub">'+esc(e.message)+'</p></div>'}
+}
+function nav(){$('#nav').style.display=step>=5?'none':'flex';$('#bprev').style.visibility=step===0?'hidden':'visible';$('#bnext').textContent=step===3?'Envoyer mes objectifs':'Suivant';setBar()}
+function render(){
+  nav();
+  if(step===0)return s0();if(step===1)return s1();if(step===2)return s2();if(step===3)return s3();if(step===5)return merci();
+}
+function s0(){
+  const reg=REG.find(r=>r.id===S.region);
+  app.innerHTML=`<div class="err" id="err"></div><div class="card"><h2>Qui êtes-vous ?</h2><p class="sub">Choisis ta région, puis ton magasin.</p>
+  <label>Région (ton animateur réseau)</label><select id="f-reg"><option value="">Choisir…</option>${REG.map(r=>`<option value="${esc(r.id)}" ${r.id===S.region?'selected':''}>${esc(r.prenom)}</option>`).join('')}</select>
+  <label>Magasin</label><select id="f-mag" ${reg?'':'disabled'}><option value="">${reg?'Choisir…':'Choisis d’abord ta région'}</option>${reg?reg.magasins.map(m=>`<option value="${esc(m.code)}" ${m.code===S.code?'selected':''}>${esc(m.libelle)}</option>`).join(''):''}</select>
+  <label>Nom et prénom du manager</label><input type="text" id="f-man" autocomplete="name" value="${esc(S.manager)}"></div>`;
+  $('#f-reg').onchange=e=>{S.region=e.target.value;S.code='';MAG=null;save();s0()};
+  $('#f-mag').onchange=e=>{S.code=e.target.value;MAG=null;S.projection='';S.audio='';save()};
+  $('#f-man').oninput=e=>{S.manager=e.target.value;save()};
+}
+async function charger(){
+  if(MAG&&MAG.code===S.code)return;
+  MAG=await api('magasin?k='+encodeURIComponent(KEY)+'&code='+encodeURIComponent(S.code));
+  if(!S.projection&&MAG.projection2026!=null)S.projection=String(MAG.projection2026);
+  save();
+}
+function s1(){
+  const m=MAG||{};const lib=(REG.flatMap(r=>r.magasins).find(x=>x.code===S.code)||{}).libelle||'';
+  const rep=m.caCumul!=null?`<div class="repere"><b>Repères ${esc(lib)}</b><div class="big">${fr(m.caCumul)} k€ <span style="font-size:15px;font-weight:600;color:#ddd">de CA cumulé</span></div>
+   <div class="row"><div>Projection calculée à fin 2026<br><b>${fr(m.projection2026)} k€</b></div>${m.partAudio!=null?`<div>CA audio 2026<br><b>${fr(m.partAudio,1)} % du CA</b> (≈ ${fr(m.projectionAudio)} k€)</div>`:''}</div></div>`:`<div class="repere"><b>Chiffres du magasin indisponibles</b><div class="row"><div>Saisis ta projection 2026 à la main.</div></div></div>`;
+  app.innerHTML=`<div class="err" id="err"></div>${rep}<div class="card"><h2>CA du magasin</h2><p class="sub">Merci d’exprimer les CA en k€.</p>
+  <label>Projection 2026 <span class="opt">(à combien tu penses finir 2026)</span></label><div class="unit"><input type="text" inputmode="decimal" id="f-proj" value="${esc(S.projection)}"><span>k€</span></div>
+  <div class="hint">${m.projection2026!=null?'Préremplie avec le calcul à fin novembre : modifie-la si tu vois mieux.':''}</div>
+  <label>Objectif CA 2027 <span class="opt">(CA total généré)</span></label><div class="unit"><input type="text" inputmode="decimal" id="f-obj" value="${esc(S.objectif)}"><span>k€</span></div><div id="evo"></div>
+  <label>Dont CA audio <span class="opt">(objectif 2027)</span></label><div class="unit"><input type="text" inputmode="decimal" id="f-aud" value="${esc(S.audio)}"><span>k€</span></div>
+  <div class="hint" id="audh">${m.partAudio!=null?'Rappel 2026 : l’audio représente '+fr(m.partAudio,1)+' % de ton CA (≈ '+fr(m.projectionAudio)+' k€).':''}</div></div>`;
+  const maj=()=>{const p=nb(S.projection),o=nb(S.objectif),a=nb(S.audio);let h='';
+    if(p>0&&o>0){const e=(o/p-1)*100;h=`<span class="badge ${e>=7?'hi':''}">${e>=0?'+':''}${fr(e,1)} % par rapport à ta projection 2026</span>`}
+    $('#evo').innerHTML=h;
+    if(o>0&&a!=null)$('#audh').innerHTML=(m.partAudio!=null?'Rappel 2026 : l’audio représente '+fr(m.partAudio,1)+' % de ton CA (≈ '+fr(m.projectionAudio)+' k€).<br>':'')+'En 2027, l’audio représenterait <b>'+fr(a/o*100,1)+' %</b> de ton objectif.'};
+  [['f-proj','projection'],['f-obj','objectif'],['f-aud','audio']].forEach(([id,k])=>{$('#'+id).oninput=e=>{S[k]=e.target.value;save();maj()}});maj();
+}
+function s2(){
+  app.innerHTML=`<div class="err" id="err"></div><div class="card"><h2>Explications</h2><p class="sub">Quelques mots suffisent.</p>
+  <label>Tu te bases sur quoi pour estimer ton objectif 2027 ? <span class="opt">(facultatif)</span></label><textarea id="f-base">${esc(S.base)}</textarea>
+  <label>Sur quoi mettras-tu ton énergie en 2027 pour réaliser ton objectif ?</label><textarea id="f-ene">${esc(S.energie)}</textarea>
+  <label>Y a-t-il des événements (travaux externes ou internes, etc.) qui peuvent perturber ton CA futur ?</label><textarea id="f-evt">${esc(S.evenements)}</textarea></div>`;
+  [['f-base','base'],['f-ene','energie'],['f-evt','evenements']].forEach(([id,k])=>{$('#'+id).oninput=e=>{S[k]=e.target.value;save()}});
+}
+function s3(){
+  const co=(MAG&&MAG.collaborateurs)||[];
+  app.innerHTML=`<div class="err" id="err"></div><div class="card"><h2>Effectif 2027</h2><p class="sub">Ces réponses restent entre toi et ton animateur réseau.</p>
+  <label>Y a-t-il des personnes dont tu veux te séparer (mutation ou départ) ?</label>
+  <div class="choice"><label><input type="radio" name="sep" value="1" ${S.sepOui===true?'checked':''}><span>Oui</span></label><label><input type="radio" name="sep" value="0" ${S.sepOui===false?'checked':''}><span>Non</span></label></div>
+  <div id="sepbox" style="display:${S.sepOui?'block':'none'}">
+   <label>Qui ?</label><div class="checks">${co.map(c=>`<label><input type="checkbox" value="${esc(c.nom)}" ${S.sepListe.includes(c.nom)?'checked':''}><div>${esc(c.nom)}${c.poste?`<small>${esc(c.poste)}</small>`:''}</div></label>`).join('')}
+    <label><input type="checkbox" id="f-autre-chk" ${S.sepAutre?'checked':''}><div>Autre<small>Si la liste n’est pas à jour</small></div></label></div>
+   <div id="autrebox" style="display:${S.sepAutre?'block':'none'}"><label>Nom(s) <span class="opt">(autre)</span></label><input type="text" id="f-autre" value="${esc(S.sepAutre)}"></div>
+   <label>Précisions <span class="opt">(mutation ou départ, à préciser)</span></label><textarea id="f-prec">${esc(S.sepPrec)}</textarea></div>
+  <label>Besoins en recrutement Optique selon toi ?</label><input type="text" id="f-ropt" value="${esc(S.recOpt)}">
+  <label>Besoins en recrutement Audio selon toi ?</label><input type="text" id="f-raud" value="${esc(S.recAud)}"></div>`;
+  document.querySelectorAll('input[name=sep]').forEach(r=>r.onchange=e=>{S.sepOui=e.target.value==='1';$('#sepbox').style.display=S.sepOui?'block':'none';save()});
+  document.querySelectorAll('.checks input[type=checkbox]:not(#f-autre-chk)').forEach(c=>c.onchange=()=>{S.sepListe=[...document.querySelectorAll('.checks input[type=checkbox]:not(#f-autre-chk):checked')].map(x=>x.value);save()});
+  $('#f-autre-chk').onchange=e=>{$('#autrebox').style.display=e.target.checked?'block':'none';if(!e.target.checked){S.sepAutre='';$('#f-autre').value=''}save()};
+  $('#f-autre').oninput=e=>{S.sepAutre=e.target.value;save()};
+  [['f-prec','sepPrec'],['f-ropt','recOpt'],['f-raud','recAud']].forEach(([id,k])=>{$('#'+id).oninput=e=>{S[k]=e.target.value;save()}});
+}
+function merci(){
+  app.innerHTML=`<div class="merci"><div class="diam"><i>✓</i></div><h2>Merci pour ta participation</h2><p>Tes objectifs 2027 sont bien enregistrés.<br>Réponse le 4 janvier.</p><button id="modif">Modifier mes réponses</button></div>`;
+  $('#modif').onclick=()=>{step=0;render()};
+}
+function verif(){
+  if(step===0){if(!S.region)return 'Choisis ta région.';if(!S.code)return 'Choisis ton magasin.';if(S.manager.trim().length<3)return 'Indique ton nom et prénom.'}
+  if(step===1){if(!(nb(S.projection)>0))return 'Indique ta projection 2026.';if(!(nb(S.objectif)>0))return 'Indique ton objectif CA 2027.';if(nb(S.audio)==null)return 'Indique le CA audio (0 si aucun).'}
+  if(step===2){if(!S.energie.trim())return 'Dis-nous sur quoi tu mettras ton énergie.';if(!S.evenements.trim())return 'Indique les événements possibles (ou « aucun »).'}
+  if(step===3){if(S.sepOui===null)return 'Réponds à la question sur les personnes dont tu veux te séparer.';if(S.sepOui&&!S.sepListe.length&&!S.sepAutre.trim())return 'Coche au moins une personne, ou indique-la dans « Autre ».';if(!S.recOpt.trim()||!S.recAud.trim())return 'Indique tes besoins en recrutement (0 ou « aucun » si rien).'}
+  return '';
+}
+$('#bprev').onclick=()=>{step=Math.max(0,step-1);render();scrollTo(0,0)};
+$('#bnext').onclick=async()=>{
+  const m=verif();if(m){erreur(m);return}erreur('');
+  const b=$('#bnext');b.disabled=true;
+  try{
+    if(step===0)await charger();
+    if(step===3){
+      await api('reponse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:KEY,code:S.code,manager:S.manager,projection2026:S.projection,objectif2027:S.objectif,audio2027:S.audio,base:S.base,energie:S.energie,evenements:S.evenements,
+        separer:{oui:S.sepOui,liste:S.sepListe,autre:S.sepAutre,precisions:S.sepPrec},recrutOptique:S.recOpt,recrutAudio:S.recAud,projection2026Calculee:MAG&&MAG.projection2026})});
+      step=5;render();scrollTo(0,0);return}
+    step++;render();scrollTo(0,0);
+  }catch(e){erreur(e.message||'Une erreur est survenue, réessaie.')}
+  finally{b.disabled=false}
+};
+init();
+</script>
+</body>
+</html>
