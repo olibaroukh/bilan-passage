@@ -60,6 +60,17 @@ input:disabled,select:disabled{background:#f4eeee;color:#999}
 .merci h2{font-size:30px;font-weight:800;margin-bottom:10px}
 .merci p{font-size:17px;color:var(--grey);font-weight:500;line-height:1.5}
 .merci button{margin-top:22px;font:inherit;font-weight:700;color:var(--red);background:none;border:0;text-decoration:underline;font-size:15px}
+.fiche .sum{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}.fiche .sum div{flex:1;min-width:120px}
+.fiche .sum small{display:block;font-size:12px;color:#ddd;font-weight:600}
+.fiche .gap{font-size:30px;font-weight:800;line-height:1.1;color:var(--rose)}
+.fiche table{width:100%;border-collapse:collapse;font-size:13px}.fiche td,.fiche th{white-space:nowrap;padding-left:8px}.fiche td:first-child,.fiche th:first-child{white-space:normal;padding-left:0}
+.fiche th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--grey);text-align:right;font-weight:700;padding:0 0 6px}
+.fiche th:first-child,.fiche td:first-child{text-align:left}
+.fiche td{padding:9px 0;border-top:1px solid #eee;text-align:right;font-weight:600}
+.fiche td:first-child{font-weight:700}
+.fiche .ok{color:var(--ok);font-weight:800}.fiche .ko{color:var(--red);font-weight:800}
+.piste{border-left:5px solid var(--red);background:var(--pink);border-radius:10px;padding:11px 13px;margin-top:10px;font-size:14px;line-height:1.45;font-weight:500}
+.piste b{font-weight:800}.piste .eur{display:block;font-size:19px;font-weight:800;color:var(--red)}
 .spin{text-align:center;padding:40px;color:var(--grey);font-weight:600}
 @media (min-width:700px){main{padding-top:30px}}
 </style>
@@ -84,7 +95,7 @@ const fr=(n,d=0)=>Number(n).toLocaleString('fr-FR',{minimumFractionDigits:d,maxi
 const nb=v=>{const n=Number(String(v).replace(/[\s ]/g,'').replace(',','.'));return isFinite(n)&&String(v).trim()!==''?n:null};
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify({S}))}catch(e){}};
 async function api(path,opt){const r=await fetch(RELAY+'/objectifs-2027/'+path,opt);let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.ok===false)throw Object.assign(new Error(j.error||('Erreur '+r.status)),{code:j.code,champs:j.champs});return j}
-function setBar(){$('#bar i').style.width=(step>=4?100:step/4*100+8)+'%'}
+function setBar(){$('#bar i').style.width=(step>=5?100:step/5*100+8)+'%'}
 function erreur(m){const e=$('#err');if(e){e.textContent=m;e.style.display=m?'block':'none';if(m)scrollTo({top:0,behavior:'smooth'})}}
 
 async function init(){
@@ -92,10 +103,10 @@ async function init(){
   try{const j=await api('init?k='+encodeURIComponent(KEY));REG=j.regions;render()}
   catch(e){app.innerHTML='<div class="card"><h2>Accès impossible</h2><p class="sub">'+esc(e.message)+'</p></div>'}
 }
-function nav(){$('#nav').style.display=step>=5?'none':'flex';$('#bprev').style.visibility=step===0?'hidden':'visible';$('#bnext').textContent=step===3?'Envoyer mes objectifs':'Suivant';setBar()}
+function nav(){$('#nav').style.display=step>=6?'none':'flex';$('#bprev').style.visibility=step===0?'hidden':'visible';$('#bnext').textContent=step===4?'Envoyer mes objectifs':'Suivant';setBar()}
 function render(){
   nav();
-  if(step===0)return s0();if(step===1)return s1();if(step===2)return s2();if(step===3)return s3();if(step===5)return merci();
+  if(step===0)return s0();if(step===1)return sFiche();if(step===2)return s1();if(step===3)return s2();if(step===4)return s3();if(step===6)return merci();
 }
 function s0(){
   const reg=REG.find(r=>r.id===S.region);
@@ -115,6 +126,38 @@ async function charger(){
   MAG=await api('magasin?k='+encodeURIComponent(KEY)+'&code='+encodeURIComponent(S.code));
   if(!S.projection&&MAG.projection2026!=null)S.projection=String(MAG.projection2026);
   save();
+}
+
+// Fiche de synthèse du magasin (cumul au dernier mois enregistré) comparée aux objectifs réseau 2026
+const OBJR={panier:450,tc:95,sop:40,pcPct:50,mdc:66,pm1:130,depistage:30,venteAdd:12,pmProthese:1250};
+const MOIS_FR=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function calcFiche(F){
+  const a=12/F.moisNum,proj=F.caCumul*a,obj=F.objectifAnnuel,ecart=obj>0?obj-proj:null;
+  const ca=F.nbVentes*a/1000;
+  const L=[];
+  const tcOk=!(F.tc>0)||F.tc>=OBJR.tc,panOk=F.panier>=OBJR.panier;
+  if(!panOk){const g=(OBJR.panier-F.panier)*ca;L.push({t:'Panier moyen',k:g,txt:`Passer de <b>${fr(F.panier)} €</b> à <b>${fr(OBJR.panier)} €</b> (+${fr(OBJR.panier-F.panier)} €). Chaque +10 € de panier vaut ≈ <b>${fr(10*ca)} k€</b> par an : pack confort, seconde paire, verres premium.`})}
+  if(!tcOk){const g=ca*(OBJR.tc/F.tc-1)*F.panier;L.push({t:'Taux de concrétisation',k:g,txt:`Passer de <b>${fr(F.tc,1)} %</b> à <b>${fr(OBJR.tc)} %</b>. Chaque +1 point de TC vaut ≈ <b>${fr(ca*F.panier/F.tc)} k€</b> par an : relance des devis, suivi des dossiers Lyleoo.`})}
+  if(F.nbProtheses>0&&F.pmProthese>0&&F.pmProthese<OBJR.pmProthese){const g=(OBJR.pmProthese-F.pmProthese)*F.nbProtheses*a/1000;L.push({t:'Prix moyen prothèse',k:g,txt:`Passer de <b>${fr(F.pmProthese)} €</b> à <b>${fr(OBJR.pmProthese)} €</b> sur ${fr(F.nbProtheses*a)} prothèses par an. Chaque +50 € vaut ≈ <b>${fr(50*F.nbProtheses*a/1000,1)} k€</b> par an.`})}
+  const gOpt=ca*((tcOk?1:OBJR.tc/F.tc)*Math.max(F.panier,OBJR.panier)-F.panier);
+  const gAud=L.filter(x=>x.t==='Prix moyen prothèse').reduce((s,x)=>s+x.k,0);
+  return {proj,obj,ecart,pos:obj>0?proj/obj*100:null,L,total:gOpt+gAud,optGain:gOpt,repere7:proj*0.07};
+}
+function sFiche(){
+  const F=MAG.fiche,c=calcFiche(F),mois=MOIS_FR[F.moisNum-1]+' '+String(F.mois).slice(0,4);
+  const lib=(REG.flatMap(r=>r.magasins).find(x=>x.code===S.code)||{}).libelle||'';
+  const row=(n,v,o,u,gte=true,d=0)=>{if(v==null||!isFinite(v))return '';const ok=gte?v>=o:v<=o;return `<tr><td>${n}</td><td>${fr(v,d)}${u==='%'?' %':' '+u}</td><td>${fr(o,d)}${u==='%'?' %':' '+u}</td><td class="${ok?'ok':'ko'}">${ok?'✓':(gte?'−':'+')+fr(Math.abs(o-v),d)+' '+u}</td></tr>`};
+  const aud=F.nbProtheses>0?row('PM prothèse',F.pmProthese,OBJR.pmProthese,'€')+row('Dépistage',F.depistage,OBJR.depistage,'%',true,1)+row('Vente addit.',F.venteAdd,OBJR.venteAdd,'%',true,1):'';
+  app.innerHTML=`<div class="fiche"><div class="repere"><b>${esc(lib)} · cumul à fin ${mois}</b>
+   <div class="sum"><div><small>CA cumulé</small><span class="big">${fr(F.caCumul)} k€</span></div>${c.pos!=null?`<div><small>Positionnement annuel</small><span class="big">${fr(c.pos)} %</span></div>`:''}</div>
+   <div class="row" style="margin-top:6px"><div>Projection fin 2026<br><b>${fr(c.proj)} k€</b></div>${c.obj>0?`<div>Objectif 2026<br><b>${fr(c.obj)} k€</b></div>`:''}</div>
+   ${c.ecart>0?`<div style="margin-top:12px;font-size:13px;font-weight:600">Manque à gagner estimé sur 2026</div><div class="gap">− ${fr(c.ecart)} k€</div>`:(c.ecart!=null?`<div style="margin-top:12px;font-weight:700">Objectif 2026 atteint, avec ≈ ${fr(-c.ecart)} k€ d’avance 👏</div>`:'')}</div>
+   <div class="card"><h2>Tes indicateurs</h2><p class="sub">Comparés aux objectifs réseau 2026.</p>
+    <table><tr><th>Indicateur</th><th>Toi</th><th>Objectif</th><th>Écart</th></tr>
+    ${row('Panier moyen',F.panier,OBJR.panier,'€')}${row('Concrétisation',F.tc,OBJR.tc,'%',true,1)}${row('SOP',F.sop,OBJR.sop,'%',true,1)}${row('Pack confort',F.pcPct,OBJR.pcPct,'%',true,1)}${row('MdC',F.mdc,OBJR.mdc,'%',true,1)}${row('PM 1re paire',F.pm1,OBJR.pm1,'€')}${aud}</table></div>
+   <div class="card"><h2>Des pistes chiffrées</h2><p class="sub">Pour t’aider à fixer ton objectif 2027. Ordres de grandeur annuels, à ton niveau d’activité actuel.</p>
+    ${c.L.length?c.L.map(x=>`<div class="piste"><b>${x.t}</b><span class="eur">+ ${fr(x.k)} k€ par an</span>${x.txt}</div>`).join('')+`<div class="hint" style="margin-top:12px">Panier et taux de concrétisation réunis : ≈ <b>${fr(c.optGain)} k€</b> d’optique en plus par an (ils ne s’additionnent pas tout à fait). ${c.ecart>0?'Ensemble des pistes : ≈ <b>'+fr(c.total)+' k€</b>, soit '+fr(Math.min(999,c.total/c.ecart*100))+' % de ton écart 2026.':''}</div>`:'<div class="piste"><b>Tous tes indicateurs clés atteignent l’objectif.</b>Appuie ton objectif 2027 sur le volume : fréquentation, Lyleoo, visites de prescripteurs.</div>'}
+    <div class="hint" style="margin-top:10px">Repère : +7 % de CA en 2027 représente ≈ <b>${fr(c.repere7)} k€</b> pour ton magasin.</div></div></div>`;
 }
 function s1(){
   const m=MAG||{};const lib=(REG.flatMap(r=>r.magasins).find(x=>x.code===S.code)||{}).libelle||'';
@@ -163,22 +206,23 @@ function merci(){
 }
 function verif(){
   if(step===0){if(!S.region)return 'Choisis ta région.';if(!S.code)return 'Choisis ton magasin.';if(S.manager.trim().length<3)return 'Indique ton nom et prénom.'}
-  if(step===1){if(!(nb(S.projection)>0))return 'Indique ta projection 2026.';if(!(nb(S.objectif)>0))return 'Indique ton objectif CA 2027.';if(nb(S.audio)==null)return 'Indique le CA audio (0 si aucun).'}
-  if(step===2){if(!S.energie.trim())return 'Dis-nous sur quoi tu mettras ton énergie.';if(!S.evenements.trim())return 'Indique les événements possibles (ou « aucun »).'}
-  if(step===3){if(S.sepOui===null)return 'Réponds à la question sur les personnes dont tu veux te séparer.';if(S.sepOui&&!S.sepListe.length&&!S.sepAutre.trim())return 'Coche au moins une personne, ou indique-la dans « Autre ».';if(!S.recOpt.trim()||!S.recAud.trim())return 'Indique tes besoins en recrutement (0 ou « aucun » si rien).'}
+  if(step===2){if(!(nb(S.projection)>0))return 'Indique ta projection 2026.';if(!(nb(S.objectif)>0))return 'Indique ton objectif CA 2027.';if(nb(S.audio)==null)return 'Indique le CA audio (0 si aucun).'}
+  if(step===3){if(!S.energie.trim())return 'Dis-nous sur quoi tu mettras ton énergie.';if(!S.evenements.trim())return 'Indique les événements possibles (ou « aucun »).'}
+  if(step===4){if(S.sepOui===null)return 'Réponds à la question sur les personnes dont tu veux te séparer.';if(S.sepOui&&!S.sepListe.length&&!S.sepAutre.trim())return 'Coche au moins une personne, ou indique-la dans « Autre ».';if(!S.recOpt.trim()||!S.recAud.trim())return 'Indique tes besoins en recrutement (0 ou « aucun » si rien).'}
   return '';
 }
-$('#bprev').onclick=()=>{step=Math.max(0,step-1);render();scrollTo(0,0)};
+const ficheOk=()=>!!(MAG&&MAG.fiche&&MAG.fiche.nbVentes>0&&MAG.fiche.panier>0);
+$('#bprev').onclick=()=>{step=Math.max(0,step-1);if(step===1&&!ficheOk())step=0;render();scrollTo(0,0)};
 $('#bnext').onclick=async()=>{
   const m=verif();if(m){erreur(m);return}erreur('');
   const b=$('#bnext');b.disabled=true;
   try{
     if(step===0)await charger();
-    if(step===3){
+    if(step===4){
       await api('reponse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:KEY,code:S.code,manager:S.manager,projection2026:S.projection,objectif2027:S.objectif,audio2027:S.audio,base:S.base,energie:S.energie,evenements:S.evenements,
         separer:{oui:S.sepOui,liste:S.sepListe,autre:S.sepAutre,precisions:S.sepPrec},recrutOptique:S.recOpt,recrutAudio:S.recAud,projection2026Calculee:MAG&&MAG.projection2026})});
-      step=5;render();scrollTo(0,0);return}
-    step++;render();scrollTo(0,0);
+      step=6;render();scrollTo(0,0);return}
+    step++;if(step===1&&!ficheOk())step=2;render();scrollTo(0,0);
   }catch(e){erreur(e.message||'Une erreur est survenue, réessaie.')}
   finally{b.disabled=false}
 };
