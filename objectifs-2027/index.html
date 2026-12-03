@@ -143,6 +143,39 @@ function calcFiche(F){
   const gAud=L.filter(x=>x.t==='Prix moyen prothèse').reduce((s,x)=>s+x.k,0);
   return {proj,obj,ecart,pos:obj>0?proj/obj*100:null,L,total:gOpt+gAud,optGain:gOpt,repere7:proj*0.07};
 }
+function calcAtteint(F,p,o,au){
+  const k=12/F.moisNum,c=calcFiche(F),gap=o-p,gAud=c.total-c.optGain;
+  const pAud=F.caAudio!=null?F.caAudio*k:null;
+  const hasAud=au>0&&pAud!=null&&F.nbProtheses>0&&F.pmProthese>0;
+  const pan=Math.max(F.panier,OBJR.panier),pmA=Math.max(F.pmProthese||0,OBJR.pmProthese);
+  let remOpt,remAud=0;
+  if(hasAud){const gapAud=au-pAud,gapOpt=gap-gapAud;remOpt=Math.max(0,gapOpt-c.optGain);remAud=Math.max(0,gapAud-gAud)}
+  else remOpt=Math.max(0,gap-c.total);
+  const vO=remOpt*1000/pan,vA=hasAud?remAud*1000/pmA:0;
+  const reste=remOpt+remAud;return {gap,pct:p>0?gap/p*100:null,prix:c.total,couv:Math.max(0,gap-reste),reste,hasAud,remOpt,remAud,
+    vO,vA,vOpct:F.nbVentes>0?vO/(F.nbVentes*k)*100:null,vApct:F.nbProtheses>0?vA/(F.nbProtheses*k)*100:null,
+    wO:vO/52,wA:vA/52,baseO:F.nbVentes*k,baseA:(F.nbProtheses||0)*k};
+}
+function htmlAtteint(F,p,o,au){
+  if(!(p>0&&o>0))return '';
+  const r=calcAtteint(F,p,o,au);
+  if(r.gap<=0)return `<div class="card"><h2>Ton objectif est-il atteignable ?</h2><div class="piste"><b>Objectif inférieur ou égal à ta projection 2026</b>Aucune croissance à aller chercher : tu peux viser plus haut si ton équipe et ton flux le permettent.</div></div>`;
+  const w=x=>x<10?fr(x,1):fr(x);
+  let h=`<div class="card"><h2>Ton objectif est-il atteignable ?</h2><p class="sub">Calcul à partir de tes chiffres à fin ${MOIS_FR[F.moisNum-1]}, à périmètre constant.</p>
+   <div class="piste"><b>Il faut gagner + ${fr(r.gap)} k€</b><br>${r.pct!=null?'soit + '+fr(r.pct,1)+' % par rapport à ta projection 2026.':''}</div>`;
+  h+=`<div class="piste"><b>1. D’abord les leviers prix</b><br>Panier, concrétisation, prix moyen prothèse : ≈ <b>${fr(r.prix)} k€</b> possibles, dont ≈ <b>${fr(r.couv)} k€</b> utiles pour ton objectif (${fr(Math.min(100,r.couv/r.gap*100))} % de l’écart).</div>`;
+  if(r.reste>0.5){
+    h+=`<div class="piste"><b>2. Le reste, en volume : ≈ ${fr(r.reste)} k€</b>`;
+    if(r.hasAud){
+      if(r.remOpt>0.5)h+=`<br>Optique : ≈ <b>${fr(r.vO)} ventes</b> de plus par an (+ ${fr(r.vOpct,1)} %), soit ≈ <b>${w(r.wO)} par semaine</b>.`;
+      if(r.remAud>0.5)h+=`<br>Audio : ≈ <b>${fr(r.vA)} prothèses</b> de plus par an (+ ${fr(r.vApct,1)} %), soit ≈ <b>${w(r.wA)} par semaine</b>.`;
+    }else{
+      h+=`<br>Optique : ≈ <b>${fr(r.vO)} ventes</b> de plus par an (+ ${fr(r.vOpct,1)} %), soit ≈ <b>${w(r.wO)} par semaine</b>. <span style="font-weight:400">Renseigne le CA audio pour voir le détail audio.</span>`;
+    }
+    h+=`</div>`;
+  }else h+=`<div class="piste"><b>2. Pas de volume supplémentaire nécessaire</b>Sur le papier, les leviers prix suffisent. À toi de juger s’ils sont réalistes.</div>`;
+  return h+`<div class="hint">Ordres de grandeur : on suppose les leviers prix atteints sans perdre de ventes. Volume supplémentaire calculé au panier cible (optique) et au prix moyen prothèse cible (audio).</div></div>`;
+}
 function sFiche(){
   const F=MAG.fiche,c=calcFiche(F),mois=MOIS_FR[F.moisNum-1]+' '+String(F.mois).slice(0,4);
   const lib=(REG.flatMap(r=>r.magasins).find(x=>x.code===S.code)||{}).libelle||'';
@@ -168,10 +201,11 @@ function s1(){
   <div class="hint">${m.projection2026!=null?'Préremplie avec le calcul à fin novembre : modifie-la si tu vois mieux.':''}</div>
   <label>Objectif CA 2027 <span class="opt">(CA total généré)</span></label><div class="unit"><input type="text" inputmode="decimal" id="f-obj" value="${esc(S.objectif)}"><span>k€</span></div><div id="evo"></div>
   <label>Dont CA audio <span class="opt">(objectif 2027)</span></label><div class="unit"><input type="text" inputmode="decimal" id="f-aud" value="${esc(S.audio)}"><span>k€</span></div>
-  <div class="hint" id="audh">${m.partAudio!=null?'Rappel 2026 : l’audio représente '+fr(m.partAudio,1)+' % de ton CA (≈ '+fr(m.projectionAudio)+' k€).':''}</div></div>`;
+  <div class="hint" id="audh">${m.partAudio!=null?'Rappel 2026 : l’audio représente '+fr(m.partAudio,1)+' % de ton CA (≈ '+fr(m.projectionAudio)+' k€).':''}</div></div><div id="atteint"></div>`;
   const maj=()=>{const p=nb(S.projection),o=nb(S.objectif),a=nb(S.audio);let h='';
     if(p>0&&o>0){const e=(o/p-1)*100;h=`<span class="badge ${e>=7?'hi':''}">${e>=0?'+':''}${fr(e,1)} % par rapport à ta projection 2026</span>`}
     $('#evo').innerHTML=h;
+    $('#atteint').innerHTML=m.fiche&&ficheOk()?htmlAtteint(m.fiche,p,o,a):'';
     if(o>0&&a!=null)$('#audh').innerHTML=(m.partAudio!=null?'Rappel 2026 : l’audio représente '+fr(m.partAudio,1)+' % de ton CA (≈ '+fr(m.projectionAudio)+' k€).<br>':'')+'En 2027, l’audio représenterait <b>'+fr(a/o*100,1)+' %</b> de ton objectif.'};
   [['f-proj','projection'],['f-obj','objectif'],['f-aud','audio']].forEach(([id,k])=>{$('#'+id).oninput=e=>{S[k]=e.target.value;save();maj()}});maj();
 }
