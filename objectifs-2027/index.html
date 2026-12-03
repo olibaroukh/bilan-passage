@@ -102,12 +102,12 @@ function s0(){
   app.innerHTML=`<div class="err" id="err"></div><div class="card"><h2>Qui êtes-vous ?</h2><p class="sub">Choisis ta région, puis ton magasin.</p>
   <label>Région (ton animateur réseau)</label><select id="f-reg"><option value="">Choisir…</option>${REG.map(r=>`<option value="${esc(r.id)}" ${r.id===S.region?'selected':''}>${esc(r.prenom)}</option>`).join('')}</select>
   <label>Magasin</label><select id="f-mag" ${reg?'':'disabled'}><option value="">${reg?'Choisir…':'Choisis d’abord ta région'}</option>${reg?reg.magasins.map(m=>`<option value="${esc(m.code)}" ${m.code===S.code?'selected':''}>${esc(m.libelle)}</option>`).join(''):''}</select>
-  <label>Nom et prénom du manager <span class="opt">(prérempli, à corriger si besoin)</span></label><input type="text" id="f-man" autocomplete="name" value="${esc(S.manager)}"></div>`;
+  <label>Nom et prénom du manager <span class="opt">(prérempli, à corriger si besoin)</span></label><input type="text" id="f-man" autocomplete="off" value="${esc(S.manager)}"></div>`;
   $('#f-reg').onchange=e=>{S.region=e.target.value;S.code='';MAG=null;save();s0()};
   $('#f-mag').onchange=async e=>{S.code=e.target.value;MAG=null;S.projection='';S.audio='';save();
     if(!S.code)return;
     try{await charger();const inp=$('#f-man');
-      if(MAG&&MAG.manager&&inp&&(!S.manager.trim()||S.manager===S.managerAuto)){S.manager=MAG.manager;S.managerAuto=MAG.manager;inp.value=MAG.manager;save()}}catch(err){}};
+      if(inp){const nm=(MAG&&MAG.manager)||'';S.manager=nm;S.managerAuto=nm;inp.value=nm;save()}}catch(err){}};
   $('#f-man').oninput=e=>{S.manager=e.target.value;save()};
 }
 async function charger(){
