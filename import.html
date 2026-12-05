@@ -110,7 +110,7 @@ textarea{min-height:64px;resize:vertical;line-height:1.45}
       <div class="hint" id="mois-existants" style="margin-top:6px"></div>
       <label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-weight:normal;cursor:pointer">
         <input type="checkbox" id="agenda-seul" style="width:auto;margin-top:3px">
-        <span>Mois passé : agenda validés seul<br><span class="hint">Ne met à jour que le temps plein (ETP) dans Suivi Stats. L'effectif et les absences déjà enregistrés pour ce mois ne sont pas touchés.</span></span>
+        <span>Mois passé : agenda validés seul<br><span class="hint">Met à jour le temps plein (ETP) dans Suivi Stats et les absences longue durée de ce mois, sans refaire l'effectif (l'effectif déjà enregistré sert à reconnaître les salariés du réseau). Pas besoin du fichier effectif.</span></span>
       </label>
     </div>
 
@@ -453,21 +453,26 @@ async function importerAgendaSeul(mois) {
   const per = (fileAgenda.name || '').match(/(\d{4}-\d{2})-\d{2}_(\d{4}-\d{2})-\d{2}/);
   if (per && (per[1] !== mois || per[2] !== mois)) {
     if (!confirm('Le nom du fichier indique une autre période (' + per[0].replace('_', ' → ') + ') que ' + libelleMois(mois) + '.\n\nContinuer quand même ?')) return;
-  } else if (!confirm('Transmettre le temps plein (ETP) de ' + libelleMois(mois).toUpperCase() + ' à Suivi Stats ?\n\nL\'effectif et les absences déjà enregistrés ne sont pas modifiés.')) return;
+  } else if (!confirm('Importer l\'agenda de ' + libelleMois(mois).toUpperCase() + ' (absences longue durée + temps plein) sans refaire l\'effectif ?')) return;
   const btn = document.getElementById('submit-btn');
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner"></span>Envoi en cours...';
   renderResult('<div class="result">Lecture du fichier…</div>');
   try {
     const rows = await parseXlsFile(fileAgenda);
-    const resp = await fetch(RELAY + '/rh-import/etp', {
+    const resp = await fetch(RELAY + '/rh-import/agenda', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Store-Token': STORE_SECRET, 'X-AR-Session': arSession.token },
       body: JSON.stringify({ mois, rows })
     });
     const data = await resp.json();
     if (!resp.ok || !data.ok) throw new Error(data.error || resp.status);
-    renderResult('<div class="result"><div class="ok">✓ ' + libelleMois(mois) + ' — temps plein (ETP) transmis à Suivi Stats : ' + data.suiviStats.nb + ' salariés, dont ' + data.suiviStats.nbPartiels + ' à moins d\'un temps plein</div><div class="hint" style="margin-top:6px">Effectif et absences de ce mois inchangés.</div></div>');
+    let html = '<div class="result"><div class="ok">✓ ' + libelleMois(mois) + ' — agenda validés : ' + data.nbImportes + ' salariés du réseau, ' + data.nbLongueDuree + ' en absence longue durée</div>';
+    if (data.suiviStats) html += data.suiviStats.ok
+      ? '<div class="ok">✓ Temps plein (ETP) transmis à Suivi Stats — ' + data.suiviStats.nb + ' salariés, dont ' + data.suiviStats.nbPartiels + ' à moins d\'un temps plein</div>'
+      : '<div class="warn">⚠ ETP non transmis à Suivi Stats : ' + (data.suiviStats.erreur || 'erreur') + '</div>';
+    html += '<div class="hint" style="margin-top:6px">Effectif de ce mois inchangé. Pour la règle « absence totale sur 2 mois », importer les mois dans l\'ordre (le mois précédent d\'abord).</div></div>';
+    renderResult(html);
   } catch(e) {
     renderResult('<div class="result warn">✗ ' + (e.message || String(e)) + '</div>');
   } finally {
