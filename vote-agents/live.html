@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Résultats du vote en direct</title>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{--bg:#0c0e13;--panel:#12151c;--red:#d63a2f;--cream:#efe6d3;--mut:#8b8f99;--gold:#e3b341}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--cream);font-family:'Courier Prime',Courier,monospace;overflow:hidden}
+body{display:grid;grid-template-columns:1fr 29vw;gap:0;padding:3.2vh 3vw 3vh 4vw;column-gap:3vw;height:100vh;
+ background:radial-gradient(60vw 60vh at 15% -10%,rgba(214,58,47,.13),transparent 70%),var(--bg)}
+.kick{font-size:1.5vh;letter-spacing:.5em;color:var(--red);text-transform:uppercase;font-weight:700;margin-bottom:1.2vh}
+h1{font-family:'Special Elite',Courier,monospace;font-weight:400;font-size:5.4vh;line-height:1.05;margin-bottom:3.2vh}
+.left{display:flex;flex-direction:column;min-height:0}
+#board{position:relative;flex:1;min-height:0}
+.row{position:absolute;left:0;right:0;transition:transform .9s cubic-bezier(.22,1,.36,1);will-change:transform}
+.row .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:2.7vh;margin-bottom:.7vh;font-weight:700}
+.row .lab .n{font-family:'Special Elite',monospace;font-weight:400;color:var(--cream);font-size:2.9vh}
+.row .lab .n small{font-size:1.7vh;color:var(--mut);margin-left:.6vw;font-family:'Courier Prime',monospace}
+.track{height:2.6vh;background:#1b1f29;border-radius:.4vh;overflow:hidden;position:relative}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#8e211b,var(--red));border-radius:.4vh;transition:width 1s cubic-bezier(.22,1,.36,1);position:relative}
+.row.top .fill{background:linear-gradient(90deg,#a8691a,var(--gold))}
+.row.top .lab{color:#fff}
+.row .rk{position:absolute;left:-2.6vw;top:.2vh;font-family:'Special Elite',monospace;font-size:3vh;color:var(--red);width:2vw;text-align:right}
+.row.top .rk{color:var(--gold)}
+.right{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;background:var(--panel);border:1px solid #232834;border-radius:1.4vh;padding:3vh 1.8vw}
+.qr{background:#fff;padding:1.6vh;border-radius:1vh;line-height:0}
+.qr svg,.qr img{width:20vw;max-width:34vh;height:auto;display:block}
+.qrcap{font-size:2.2vh;text-align:center;line-height:1.35}
+.qrcap b{color:var(--red)}
+.cnt{text-align:center}
+.cnt .big{font-family:'Special Elite',monospace;font-size:13vh;line-height:1;color:var(--cream);transition:transform .25s}
+.cnt .big.pop{transform:scale(1.14);color:var(--gold)}
+.cnt .sm{font-size:2vh;color:var(--mut);letter-spacing:.2em;text-transform:uppercase;margin-top:.8vh}
+.foot{font-size:1.5vh;color:var(--mut);margin-top:1.4vh;display:flex;justify-content:space-between}
+#msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:var(--bg);font-size:3vh;text-align:center;padding:10vw;z-index:5}
+.dot{display:inline-block;width:1.1vh;height:1.1vh;background:#3fb950;border-radius:50%;margin-right:.6vw;animation:p 1.6s infinite}
+.dot.off{background:var(--red);animation:none}
+@keyframes p{50%{opacity:.3}}
+body.noqr{grid-template-columns:1fr}body.noqr .right{display:none}
+</style>
+</head>
+<body>
+<div class="left">
+  <div class="kick" id="kick">En direct · réunion produit</div>
+  <h1 id="titre">Votez pour 3 agents IA.</h1>
+  <div id="board"></div>
+  <div class="foot"><span><span class="dot" id="dot"></span><span id="etat">connexion…</span></span><span>touches : Q masquer le QR · F plein écran</span></div>
+</div>
+<div class="right">
+  <div class="cnt"><div class="big" id="votants">0</div><div class="sm" id="lbl">votants</div></div>
+  <div class="qr" id="qr"></div>
+  <div class="qrcap"><b>Scannez</b> pour voter<br><span style="color:var(--mut);font-size:1.8vh" id="nbc">3 propositions à choisir</span></div>
+</div>
+<div id="msg"></div>
+<script>
+const RELAY='https://zimbra-relay.oli-baroukh.workers.dev';
+const P=new URLSearchParams(location.search);
+const KEY=P.get('k')||'', DEMO=P.has('demo');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fr=n=>Number(n).toLocaleString('fr-FR');
+const voteUrl=location.href.replace(/live\.html.*$/,'index.html')+'?k='+encodeURIComponent(KEY);
+(function qr(){try{const q=qrcode(0,'M');q.addData(voteUrl);q.make();const n=q.getModuleCount();let d='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+='M'+c+' '+r+'h1v1h-1z';
+  $('#qr').innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+n+' '+n+'" shape-rendering="crispEdges"><path d="'+d+'" fill="#000"/></svg>'}catch(e){$('#qr').style.display='none'}})();
+let rows={},H=0,lastVotants=-1,fails=0;
+function layout(n){const h=$('#board').clientHeight;H=h/Math.max(n,1);return H}
+function maj(d){
+  const opts=d.options.slice().sort((a,b)=>b.votes-a.votes||a.label.localeCompare(b.label,'fr'));
+  const n=opts.length,h=layout(n),max=Math.max(1,d.votants);
+  $('#titre').textContent=d.titre;$('#nbc').textContent=d.nbChoix+' propositions à choisir';
+  $('#lbl').textContent=d.votants>1?'votants':'votant';
+  const board=$('#board');
+  opts.forEach((o,i)=>{
+    let r=rows[o.id];
+    if(!r){const el=document.createElement('div');el.className='row';el.innerHTML='<span class="rk"></span><div class="lab"><span class="t"></span><span class="n"></span></div><div class="track"><div class="fill"></div></div>';board.appendChild(el);r=rows[o.id]={el,t:el.querySelector('.t'),n:el.querySelector('.n'),f:el.querySelector('.fill'),rk:el.querySelector('.rk')}}
+    r.t.textContent=o.label;
+    const pct=d.votants?Math.round(o.votes/d.votants*100):0;
+    r.n.innerHTML=o.votes+'<small>'+pct+' %</small>';
+    r.f.style.width=(o.votes/max*100)+'%';
+    r.rk.textContent=i+1;
+    r.el.classList.toggle('top',d.votants>0&&i<d.nbChoix&&o.votes>0);
+    r.el.style.height=h+'px';r.el.style.transform='translateY('+(i*h)+'px)';
+  });
+  Object.keys(rows).forEach(id=>{if(!opts.some(o=>o.id===id)){rows[id].el.remove();delete rows[id]}});
+  if(d.votants!==lastVotants){const b=$('#votants');b.textContent=fr(d.votants);if(lastVotants>=0){b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),350)}lastVotants=d.votants}
+}
+// Mode démonstration (?demo=1) : faux votes pour répéter sans serveur
+let demoData=null;
+function demoTick(){
+  if(!demoData)demoData={titre:'Votez pour 3 agents IA.',nbChoix:3,votants:0,options:['Tiers payant','Contrôle factures fournisseurs','Objectifs et formations','Bilan stats collaborateur','Reconnaître le client','Vitrine','Flux de stock'].map((l,i)=>({id:'o'+i,label:l,votes:0}))};
+  const d=demoData;d.votants++;const p=d.options.slice().sort(()=>Math.random()-.5).slice(0,3);const poids=[5,2,4,3,6,1,3];
+  const pick=new Set();while(pick.size<3){const t=poids.reduce((a,b)=>a+b,0);let x=Math.random()*t,i=0;while(x>poids[i]){x-=poids[i];i++}pick.add(i)}
+  pick.forEach(i=>d.options[i].votes++);maj(d);
+}
+async function tick(){
+  if(DEMO){demoTick();$('#etat').textContent='mode démonstration (faux votes)';return}
+  try{
+    const r=await fetch(RELAY+'/vote-agents/resultats?k='+encodeURIComponent(KEY),{cache:'no-store'});const d=await r.json();
+    if(!r.ok||d.ok===false)throw new Error(d.error||('Erreur '+r.status));
+    fails=0;$('#msg').style.display='none';$('#dot').className='dot';$('#etat').textContent=d.ouvert?'vote ouvert · mise à jour automatique':'vote clos';maj(d);
+  }catch(e){fails++;$('#dot').className='dot off';$('#etat').textContent='connexion perdue, nouvel essai…';if(fails>=3&&!Object.keys(rows).length){$('#msg').style.display='flex';$('#msg').textContent=KEY?e.message:'Lien incomplet : il manque la clé de réunion (?k=…).'}}
+}
+tick();setInterval(tick,DEMO?1400:2000);
+addEventListener('resize',()=>{lastVotants=lastVotants});
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='q')document.body.classList.toggle('noqr');if(k==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+</script>
+</body>
+</html>
