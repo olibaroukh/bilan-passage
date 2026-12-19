@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Vote · Administration</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{--red:#B5121B;--dark:#1D1D1B;--pink:#FBEFEF;--grey:#6E6E6E}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Montserrat',Arial,sans-serif;background:var(--pink);color:var(--dark)}
+header{background:var(--dark);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px}
+header img{height:56px;background:#fff;border-radius:8px;padding:4px 6px}
+header h1{font-size:18px;font-weight:800;flex:1}
+main{max-width:980px;margin:0 auto;padding:20px}
+.card{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+h3{margin:0 0 12px;font-size:16px}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+input,button,select{font:inherit}
+input[type=text],input[type=password],input[type=number]{width:100%;padding:11px;border:2px solid #e2d4d4;border-radius:10px;font-size:15px}
+button{padding:10px 16px;border:0;border-radius:10px;font-weight:700;cursor:pointer;background:var(--red);color:#fff;font-size:14px}
+button.sec{background:var(--pink);color:var(--red)}button.dng{background:#fff;color:var(--red);border:2px solid var(--red)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0;align-items:center}
+.opt{display:flex;gap:8px;margin-bottom:8px;align-items:center}.opt input{flex:1}.opt button{padding:9px 12px}
+.kpi{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.kpi div{background:var(--pink);border-radius:12px;padding:12px 18px;font-size:13px;font-weight:600;color:var(--grey)}
+.kpi b{display:block;font-size:26px;font-weight:800;color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{background:var(--dark);color:#fff;text-align:left;padding:8px 10px}td{padding:8px 10px;border-bottom:1px solid #eee}td.n{text-align:right}
+.err{color:#8A0D14;font-weight:600;margin:8px 0}.ok{color:#1E5B3A;font-weight:600;margin:8px 0}
+.idee{background:var(--pink);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px;line-height:1.4}.idee small{display:block;color:var(--grey);margin-top:3px}
+.liens a{color:var(--red);font-weight:700;word-break:break-all}
+.qrbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:12px}.qrbox .q{background:#fff;padding:10px;border:1px solid #eee;border-radius:10px;width:190px;line-height:0}
+.row2{display:flex;gap:14px}.row2>div{flex:1}
+</style>
+</head>
+<body>
+<header><img src="logo.png" alt="Optical Center"><h1>Vote · Administration</h1><button class="sec" id="out" style="display:none">Déconnexion</button></header>
+<main>
+<div class="card" id="login" style="max-width:420px;margin:40px auto;display:none">
+  <h3>Connexion (Zimbra)</h3><div class="err" id="lerr"></div>
+  <label>Adresse mail</label><input type="text" id="u" autocomplete="username">
+  <label>Mot de passe</label><input type="password" id="p" autocomplete="current-password">
+  <button id="go" style="width:100%;margin-top:14px">Se connecter</button>
+</div>
+<div id="adm" style="display:none">
+  <div class="card">
+    <h3>1 · Réglages du vote</h3>
+    <label>Titre affiché</label><input type="text" id="titre">
+    <div class="row2"><div><label>Nombre de propositions à choisir</label><input type="number" id="nb" min="1" max="12"></div>
+    <div><label>État</label><select id="ouvert" style="width:100%;padding:11px;border:2px solid #e2d4d4;border-radius:10px"><option value="1">Vote ouvert</option><option value="0">Vote clos</option></select></div></div>
+    <label>Propositions (7 ou 8 recommandées)</label><div id="opts"></div>
+    <div class="bar"><button class="sec" id="add">+ Ajouter une proposition</button><button id="save">Enregistrer les réglages</button></div>
+    <div id="smsg"></div>
+  </div>
+  <div class="card liens">
+    <h3>2 · Liens et QR code</h3>
+    <label>Clé du vote <span style="font-weight:500;color:var(--grey)">(celle que tu as saisie dans Cloudflare, variable VOTE_CLE)</span></label>
+    <input type="text" id="cle" placeholder="Colle la clé ici" autocomplete="off">
+    <div id="liens" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h3>3 · Résultats, idées et export</h3>
+    <div class="kpi" id="kpi"></div>
+    <table id="res"></table>
+    <h3 style="margin-top:20px">Idées libres <span style="font-weight:500;color:var(--grey);font-size:13px">(jamais affichées à l’écran)</span></h3>
+    <div id="idees"></div>
+    <div class="bar"><button id="rf" class="sec">Actualiser</button><button id="xl">Exporter Excel</button><button class="dng" id="del">Vider les votes de test</button></div>
+  </div>
+</div>
+</main>
+<script>
+const RELAY='https://zimbra-relay.oli-baroukh.workers.dev';
+const SK='bilan_ar_session';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D=null,OPTS=[];
+function sess(){try{const s=JSON.parse(localStorage.getItem(SK)||'null');if(s&&s.token&&(!s.exp||s.exp>Date.now()))return s}catch(e){}return null}
+function show(){const s=sess();$('#login').style.display=s?'none':'block';$('#adm').style.display=s?'block':'none';$('#out').style.display=s?'inline-block':'none';if(s)charger()}
+$('#go').onclick=async()=>{$('#lerr').textContent='';
+  try{const r=await fetch(RELAY+'/ar-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({zimbraUser:$('#u').value.trim(),zimbraPass:$('#p').value})});
+    const j=await r.json();if(!r.ok||!j.sessionToken)throw new Error(j.error||'Connexion refusée');
+    localStorage.setItem(SK,JSON.stringify({token:j.sessionToken,ar:j.ar,exp:Date.now()+(j.expiresInMs||0)}));$('#p').value='';show()}
+  catch(e){$('#lerr').textContent=e.message}};
+$('#out').onclick=()=>{localStorage.removeItem(SK);show()};
+async function call(path,opt={}){const s=sess();const r=await fetch(RELAY+'/vote-agents/'+path,{...opt,headers:{...(opt.headers||{}),'X-AR-Session':s.token,'Content-Type':'application/json'}});
+  const j=await r.json().catch(()=>({}));if(r.status===401||r.status===403){localStorage.removeItem(SK);show();throw new Error('Session expirée : reconnecte-toi.')}if(!r.ok||j.ok===false)throw new Error(j.error||'Erreur');return j}
+function msg(t,ok){$('#smsg').innerHTML='<div class="'+(ok?'ok':'err')+'">'+esc(t)+'</div>'}
+async function charger(){
+  try{D=await call('admin/export');OPTS=D.config.options.map(o=>({...o}));
+    $('#titre').value=D.config.titre;$('#nb').value=D.config.nbChoix;$('#ouvert').value=D.config.ouvert===false?'0':'1';
+    dessineOpts();rendre();liens()}catch(e){msg(e.message)}}
+function dessineOpts(){
+  $('#opts').innerHTML=OPTS.map((o,i)=>`<div class="opt"><input type="text" value="${esc(o.label)}" data-i="${i}" maxlength="80"><button class="sec" data-up="${i}" title="Monter">↑</button><button class="sec" data-dn="${i}" title="Descendre">↓</button><button class="dng" data-rm="${i}" title="Supprimer">✕</button></div>`).join('');
+  document.querySelectorAll('#opts input').forEach(x=>x.oninput=e=>{OPTS[+e.target.dataset.i].label=e.target.value});
+  document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;if(i>0){[OPTS[i-1],OPTS[i]]=[OPTS[i],OPTS[i-1]];dessineOpts()}});
+  document.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dn;if(i<OPTS.length-1){[OPTS[i+1],OPTS[i]]=[OPTS[i],OPTS[i+1]];dessineOpts()}});
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{OPTS.splice(+b.dataset.rm,1);dessineOpts()});
+}
+$('#add').onclick=()=>{OPTS.push({label:''});dessineOpts();const l=document.querySelectorAll('#opts input');l[l.length-1].focus()};
+$('#save').onclick=async()=>{
+  try{const j=await call('admin/config',{method:'POST',body:JSON.stringify({titre:$('#titre').value,nbChoix:+$('#nb').value,ouvert:$('#ouvert').value==='1',options:OPTS})});
+    msg('Réglages enregistrés. Les participants les voient tout de suite.',true);await charger();msg('Réglages enregistrés. Les participants les voient tout de suite.',true)}catch(e){msg(e.message)}};
+function rendre(){
+  const R=D.resultats.slice().sort((a,b)=>b.votes-a.votes);
+  $('#kpi').innerHTML=`<div><b>${D.votants}</b>votants</div><div><b>${D.idees.length}</b>idées libres</div>`;
+  $('#res').innerHTML='<tr><th>Proposition</th><th style="text-align:right">Votes</th><th style="text-align:right">% des votants</th></tr>'+R.map(r=>`<tr><td>${esc(r.label)}</td><td class="n">${r.votes}</td><td class="n">${D.votants?Math.round(r.votes/D.votants*100):0} %</td></tr>`).join('');
+  $('#idees').innerHTML=D.idees.length?D.idees.map(i=>`<div class="idee">${esc(i.idee)}<small>${new Date(i.quand).toLocaleString('fr-FR')}</small></div>`).join(''):'<div style="color:var(--grey);font-size:14px">Aucune idée pour le moment.</div>';
+}
+function liens(){
+  const k=($('#cle').value||'').trim();const base=location.href.replace(/admin\.html.*$/,'');
+  if(!k){$('#liens').innerHTML='<div style="color:var(--grey);font-size:14px">Colle la clé pour obtenir les liens et le QR code.</div>';return}
+  const v=base+'index.html?k='+encodeURIComponent(k),l=base+'live.html?k='+encodeURIComponent(k);
+  let svg='';try{const q=qrcode(0,'M');q.addData(v);q.make();const n=q.getModuleCount();let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+2)+' '+(r+2)+'h1v1h-1z';svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+4} ${n+4}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}"/></svg>`;window._qr={svg,n}}catch(e){}
+  $('#liens').innerHTML=`<div>Page de vote (QR code) : <a href="${esc(v)}" target="_blank">${esc(v)}</a></div><div style="margin-top:8px">Page de résultats à projeter : <a href="${esc(l)}" target="_blank">${esc(l)}</a><br><span style="color:var(--grey);font-size:13px">Ajoute <b>&amp;demo=1</b> à ce lien pour répéter avec de faux votes.</span></div>
+  <div class="qrbox"><div class="q">${svg}</div><div><button id="dlqr">Télécharger le QR code (PNG)</button></div></div>`;
+  const b=$('#dlqr');if(b)b.onclick=()=>{const n=window._qr.n+4,s=1200/n,cv=document.createElement('canvas');cv.width=cv.height=1200;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1200,1200);x.fillStyle='#000';
+    const q=qrcode(0,'M');q.addData(v);q.make();for(let r=0;r<n-4;r++)for(let c=0;c<n-4;c++)if(q.isDark(r,c))x.fillRect((c+2)*s,(r+2)*s,Math.ceil(s),Math.ceil(s));
+    const a=document.createElement('a');a.download='QR_vote.png';a.href=cv.toDataURL('image/png');a.click()};
+}
+try{$('#cle').value=localStorage.getItem('vote_agents_cle')||''}catch(e){}
+$('#cle').oninput=()=>{try{localStorage.setItem('vote_agents_cle',$('#cle').value.trim())}catch(e){}liens()};
+$('#rf').onclick=async()=>{try{D=await call('admin/export');rendre()}catch(e){msg(e.message)}};
+$('#xl').onclick=()=>{
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(D.resultats.map(r=>({'Proposition':r.label,'Votes':r.votes,'% des votants':D.votants?Math.round(r.votes/D.votants*100):0}))),'Résultats');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(D.idees.map(i=>({'Idée':i.idee,'Reçue le':new Date(i.quand).toLocaleString('fr-FR')}))),'Idées');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(D.votes.map(v=>({'Choix':v.choix.join(' | '),'Idée':v.idee,'Heure':new Date(v.cree_le).toLocaleString('fr-FR'),'Modifications':v.nb_maj}))),'Votes');
+  XLSX.writeFile(wb,'Vote_agents_IA_'+new Date().toISOString().slice(0,10)+'.xlsx')};
+$('#del').onclick=async()=>{if(!confirm('Supprimer TOUS les votes et idées enregistrés ? (à faire après les tests, avant la réunion)'))return;
+  try{await call('admin/reset',{method:'POST',body:'{}'});await charger()}catch(e){msg(e.message)}};
+show();
+</script>
+</body>
+</html>
