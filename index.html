@@ -948,7 +948,7 @@ function loadLogo() {
 }
 
 // ── VERSION APP ── (incrémenter à chaque mise à jour notable, pour déclencher l'invite de rechargement)
-const APP_VERSION = '2026.12.20-6'; // à bumper avec SW_VERSION (sw.js) ET version.json à chaque déploiement
+const APP_VERSION = '2026.12.20-7'; // à bumper avec SW_VERSION (sw.js) ET version.json à chaque déploiement
 
 // Token pour la route /store-bilan du Worker (persistance D1, doit correspondre à STORE_SECRET dans worker.js)
 const STORE_SECRET = 'OC-bilan-store-2026';
@@ -1985,7 +1985,7 @@ async function applyRhEffectifPrefill(code) {
     if (applied && hintEl && data.mois) {
       const moisLabels = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
       const [y, m] = data.mois.split('-');
-      hintEl.textContent = `Effectif opt./audio et absences longue durée pré-remplis depuis l'import RH de ${moisLabels[parseInt(m, 10) - 1]} ${y} — modifiables ci-dessus.`;
+      hintEl.textContent = `Effectif opt./audio et absences longue durée pré-remplis depuis l'import RH de ${tr(moisLabels[parseInt(m, 10) - 1])} ${y} — modifiables ci-dessus.`;
     }
   } catch (e) {
     // Pré-remplissage optionnel : en cas d'échec réseau, on garde silencieusement
@@ -7044,7 +7044,20 @@ const TR_UI = {
   "Nouveau point pour tous les AR": "New item for all animators",
   "Dicter dans le champ actif": "Dictate into the active field",
   "Mettre à jour": "Update",
-  "🔄 Nouvelle version de l'application disponible": "🔄 New version of the app available"
+  "🔄 Nouvelle version de l'application disponible": "🔄 New version of the app available",
+  "janvier": "January",
+  "février": "February",
+  "mars": "March",
+  "avril": "April",
+  "mai": "May",
+  "juin": "June",
+  "juillet": "July",
+  "août": "August",
+  "septembre": "September",
+  "octobre": "October",
+  "novembre": "November",
+  "décembre": "December",
+  "Olivier (tout le réseau)": "Olivier (whole network)"
  },
  "ES": {
   "Ma checklist de passage": "Mi checklist de visita",
@@ -7482,7 +7495,20 @@ const TR_UI = {
   "Nouveau point pour tous les AR": "Nuevo punto para todos los animadores",
   "Dicter dans le champ actif": "Dictar en el campo activo",
   "Mettre à jour": "Actualizar",
-  "🔄 Nouvelle version de l'application disponible": "🔄 Nueva versión de la aplicación disponible"
+  "🔄 Nouvelle version de l'application disponible": "🔄 Nueva versión de la aplicación disponible",
+  "janvier": "enero",
+  "février": "febrero",
+  "mars": "marzo",
+  "avril": "abril",
+  "mai": "mayo",
+  "juin": "junio",
+  "juillet": "julio",
+  "août": "agosto",
+  "septembre": "septiembre",
+  "octobre": "octubre",
+  "novembre": "noviembre",
+  "décembre": "diciembre",
+  "Olivier (tout le réseau)": "Olivier (toda la red)"
  },
  "NL": {
   "Ma checklist de passage": "Mijn bezoekchecklist",
@@ -8345,7 +8371,20 @@ const TR_UI = {
   "Nouveau point pour tous les AR": "נקודה חדשה לכל המנחים",
   "Dicter dans le champ actif": "הכתבה לשדה הפעיל",
   "Mettre à jour": "עדכון",
-  "🔄 Nouvelle version de l'application disponible": "🔄 גרסה חדשה של היישום זמינה"
+  "🔄 Nouvelle version de l'application disponible": "🔄 גרסה חדשה של היישום זמינה",
+  "janvier": "ינואר",
+  "février": "פברואר",
+  "mars": "מרץ",
+  "avril": "אפריל",
+  "mai": "מאי",
+  "juin": "יוני",
+  "juillet": "יולי",
+  "août": "אוגוסט",
+  "septembre": "ספטמבר",
+  "octobre": "אוקטובר",
+  "novembre": "נובמבר",
+  "décembre": "דצמבר",
+  "Olivier (tout le réseau)": "Olivier (כל הרשת)"
  }
 }
 const LANGUES_UI = ['FR', 'EN', 'ES', 'NL', 'HE']
