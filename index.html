@@ -948,7 +948,7 @@ function loadLogo() {
 }
 
 // ── VERSION APP ── (incrémenter à chaque mise à jour notable, pour déclencher l'invite de rechargement)
-const APP_VERSION = '2026.12.20-5'; // à bumper avec SW_VERSION (sw.js) ET version.json à chaque déploiement
+const APP_VERSION = '2026.12.20-6'; // à bumper avec SW_VERSION (sw.js) ET version.json à chaque déploiement
 
 // Token pour la route /store-bilan du Worker (persistance D1, doit correspondre à STORE_SECRET dans worker.js)
 const STORE_SECRET = 'OC-bilan-store-2026';
@@ -7022,7 +7022,29 @@ const TR_UI = {
   "Récupération du bilan...": "Retrieving report...",
   "Remontée…": "Uploading…",
   "Remontée interrompue :": "Upload interrupted:",
-  "bilan(s) remonté(s)": "report(s) uploaded"
+  "bilan(s) remonté(s)": "report(s) uploaded",
+  "Manager": "Manager",
+  "Absences longue durée : nombre de collaborateurs (hors manager) absents durablement — enregistré avec le bilan et déduit des entretiens de pilotage attendus du mois.": "Long-term absences: number of employees (excluding the manager) absent for a long time — saved with the report and deducted from the management interviews expected this month.",
+  "Effectif opt./audio et absences longue durée pré-remplis depuis l'import RH de {} — modifiables ci-dessus.": "Optical/hearing headcount and long-term absences pre-filled from the {} HR import — editable above.",
+  "Connecte-toi avec ton mot de passe Zimbra pour voir le récap du magasin (score santé, PEDLV, Kaizen, équipe, suivis…). Le bilan reste utilisable sans connexion.": "Log in with your Zimbra password to see the store summary (health score, PEDLV, Kaizen, team, follow-ups…). The report can still be used without logging in.",
+  "Source des chiffres :": "Source of the figures:",
+  "Contrôlez au moins 5 dossiers clients dans une zone (max 3 zones par passage).": "Check at least 5 customer files in one area (max 3 areas per visit).",
+  "Photos": "Photos",
+  "Tous les bilans envoyés sont conservés en base centrale et s'affichent ici dès que tu es connecté, sur n'importe quel appareil. La sauvegarde ci-dessus inclut l'historique ET les brouillons en cours par magasin. À utiliser avant de supprimer le raccourci de l'app (ex: changement d'icône) et à réimporter juste après réinstallation, pour ne rien perdre.": "All sent reports are kept in the central database and appear here as soon as you log in, on any device. The backup above includes the history AND the drafts in progress for each store. Use it before deleting the app shortcut (e.g. when changing the icon) and re-import it right after reinstalling, so nothing is lost.",
+  "Aide-mémoire consultable pendant la saisie (bouton ☑ en bas à droite). Tes points personnels ne sont visibles que par toi ; les points réseau sont définis par Olivier pour tous les AR.": "Reminder you can open while filling in (☑ button at the bottom right). Your personal items are visible only to you; network items are set by Olivier for all animators.",
+  "Email": "Email",
+  "Envoyer le bilan": "Send the report",
+  "Recadrer la photo": "Crop the photo",
+  "✓ Valider": "✓ Confirm",
+  "+ Nouveau bilan de passage": "+ New visit report",
+  "ℹ️ Comment est calculé le score de santé ?": "ℹ️ How is the health score calculated?",
+  "⚖️ Coefficients du score de santé": "⚖️ Health score weightings",
+  "Nom du manager": "Manager's name",
+  "Inverser le signe": "Reverse the sign",
+  "Nouveau point pour tous les AR": "New item for all animators",
+  "Dicter dans le champ actif": "Dictate into the active field",
+  "Mettre à jour": "Update",
+  "🔄 Nouvelle version de l'application disponible": "🔄 New version of the app available"
  },
  "ES": {
   "Ma checklist de passage": "Mi checklist de visita",
@@ -7441,7 +7463,26 @@ const TR_UI = {
   "Récupération du bilan...": "Recuperando el informe...",
   "Remontée…": "Subiendo…",
   "Remontée interrompue :": "Subida interrumpida:",
-  "bilan(s) remonté(s)": "informe(s) subido(s)"
+  "bilan(s) remonté(s)": "informe(s) subido(s)",
+  "Absences longue durée : nombre de collaborateurs (hors manager) absents durablement — enregistré avec le bilan et déduit des entretiens de pilotage attendus du mois.": "Ausencias de larga duración: número de empleados (sin contar al gerente) ausentes de forma prolongada — se guarda con el balance y se descuenta de las entrevistas de seguimiento previstas del mes.",
+  "Effectif opt./audio et absences longue durée pré-remplis depuis l'import RH de {} — modifiables ci-dessus.": "Plantilla óptica/audio y ausencias de larga duración rellenadas desde la importación de RR. HH. de {} — modificables arriba.",
+  "Connecte-toi avec ton mot de passe Zimbra pour voir le récap du magasin (score santé, PEDLV, Kaizen, équipe, suivis…). Le bilan reste utilisable sans connexion.": "Inicia sesión con tu contraseña de Zimbra para ver el resumen de la tienda (puntuación de salud, PEDLV, Kaizen, equipo, seguimientos…). El balance sigue siendo utilizable sin conexión.",
+  "Source des chiffres :": "Fuente de las cifras:",
+  "Contrôlez au moins 5 dossiers clients dans une zone (max 3 zones par passage).": "Controla al menos 5 expedientes de clientes en una zona (máx. 3 zonas por visita).",
+  "Tous les bilans envoyés sont conservés en base centrale et s'affichent ici dès que tu es connecté, sur n'importe quel appareil. La sauvegarde ci-dessus inclut l'historique ET les brouillons en cours par magasin. À utiliser avant de supprimer le raccourci de l'app (ex: changement d'icône) et à réimporter juste après réinstallation, pour ne rien perdre.": "Todos los balances enviados se conservan en la base central y aparecen aquí en cuanto inicias sesión, en cualquier dispositivo. La copia de seguridad de arriba incluye el historial Y los borradores en curso por tienda. Úsala antes de borrar el acceso directo de la app (p. ej. al cambiar de icono) y reimpórtala justo después de reinstalar, para no perder nada.",
+  "Aide-mémoire consultable pendant la saisie (bouton ☑ en bas à droite). Tes points personnels ne sont visibles que par toi ; les points réseau sont définis par Olivier pour tous les AR.": "Recordatorio consultable durante la introducción (botón ☑ abajo a la derecha). Tus puntos personales solo los ves tú; los puntos de red los define Olivier para todos los animadores.",
+  "Envoyer le bilan": "Enviar el balance",
+  "Recadrer la photo": "Recortar la foto",
+  "✓ Valider": "✓ Validar",
+  "+ Nouveau bilan de passage": "+ Nuevo balance de visita",
+  "ℹ️ Comment est calculé le score de santé ?": "ℹ️ ¿Cómo se calcula la puntuación de salud?",
+  "⚖️ Coefficients du score de santé": "⚖️ Coeficientes de la puntuación de salud",
+  "Nom du manager": "Nombre del gerente",
+  "Inverser le signe": "Invertir el signo",
+  "Nouveau point pour tous les AR": "Nuevo punto para todos los animadores",
+  "Dicter dans le champ actif": "Dictar en el campo activo",
+  "Mettre à jour": "Actualizar",
+  "🔄 Nouvelle version de l'application disponible": "🔄 Nueva versión de la aplicación disponible"
  },
  "NL": {
   "Ma checklist de passage": "Mijn bezoekchecklist",
@@ -8282,7 +8323,29 @@ const TR_UI = {
   "Récupération du bilan...": "מאחזר את הדוח...",
   "Remontée…": "מעלה…",
   "Remontée interrompue :": "ההעלאה הופסקה:",
-  "bilan(s) remonté(s)": "דוחות הועלו"
+  "bilan(s) remonté(s)": "דוחות הועלו",
+  "Manager": "מנהל",
+  "Absences longue durée : nombre de collaborateurs (hors manager) absents durablement — enregistré avec le bilan et déduit des entretiens de pilotage attendus du mois.": "היעדרויות ארוכות: מספר העובדים (ללא המנהל) הנעדרים לאורך זמן — נשמר עם הסיכום ומופחת משיחות הניהול הצפויות החודש.",
+  "Effectif opt./audio et absences longue durée pré-remplis depuis l'import RH de {} — modifiables ci-dessus.": "סגל אופטיקה/שמיעה והיעדרויות ארוכות מולאו מראש מייבוא משאבי האנוש של {} — ניתנים לעריכה למעלה.",
+  "Connecte-toi avec ton mot de passe Zimbra pour voir le récap du magasin (score santé, PEDLV, Kaizen, équipe, suivis…). Le bilan reste utilisable sans connexion.": "התחבר עם סיסמת Zimbra כדי לראות את סיכום החנות (ציון בריאות, PEDLV, Kaizen, צוות, מעקבים…). אפשר להשתמש בדוח גם בלי להתחבר.",
+  "Source des chiffres :": "מקור הנתונים:",
+  "Contrôlez au moins 5 dossiers clients dans une zone (max 3 zones par passage).": "בדקו לפחות 5 תיקי לקוחות באזור אחד (עד 3 אזורים בכל ביקור).",
+  "Photos": "תמונות",
+  "Tous les bilans envoyés sont conservés en base centrale et s'affichent ici dès que tu es connecté, sur n'importe quel appareil. La sauvegarde ci-dessus inclut l'historique ET les brouillons en cours par magasin. À utiliser avant de supprimer le raccourci de l'app (ex: changement d'icône) et à réimporter juste après réinstallation, pour ne rien perdre.": "כל הדוחות שנשלחו נשמרים במסד הנתונים המרכזי ומופיעים כאן ברגע שאתה מחובר, בכל מכשיר. הגיבוי למעלה כולל את ההיסטוריה וגם את הטיוטות הפעילות לכל חנות. השתמש בו לפני מחיקת קיצור הדרך של היישום (למשל בשינוי סמל) וייבא אותו מחדש מיד לאחר ההתקנה מחדש, כדי לא לאבד דבר.",
+  "Aide-mémoire consultable pendant la saisie (bouton ☑ en bas à droite). Tes points personnels ne sont visibles que par toi ; les points réseau sont définis par Olivier pour tous les AR.": "תזכורת שאפשר לפתוח בזמן ההזנה (כפתור ☑ בפינה הימנית התחתונה). הנקודות האישיות שלך גלויות רק לך; נקודות הרשת נקבעות על ידי Olivier לכל המנחים.",
+  "Email": "דוא״ל",
+  "Envoyer le bilan": "שליחת הדוח",
+  "Recadrer la photo": "חיתוך התמונה",
+  "✓ Valider": "✓ אישור",
+  "+ Nouveau bilan de passage": "+ דוח ביקור חדש",
+  "ℹ️ Comment est calculé le score de santé ?": "ℹ️ איך מחושב ציון הבריאות?",
+  "⚖️ Coefficients du score de santé": "⚖️ מקדמי ציון הבריאות",
+  "Nom du manager": "שם המנהל",
+  "Inverser le signe": "היפוך הסימן",
+  "Nouveau point pour tous les AR": "נקודה חדשה לכל המנחים",
+  "Dicter dans le champ actif": "הכתבה לשדה הפעיל",
+  "Mettre à jour": "עדכון",
+  "🔄 Nouvelle version de l'application disponible": "🔄 גרסה חדשה של היישום זמינה"
  }
 }
 const LANGUES_UI = ['FR', 'EN', 'ES', 'NL', 'HE']
