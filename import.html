@@ -165,9 +165,10 @@ textarea{min-height:64px;resize:vertical;line-height:1.45}
 
     <div style="height:8px"></div>
     <div class="card">
-      <label>Fermetures réseau (tous les magasins)</label>
-      <div class="hint">Kippour ou toute autre fermeture de l'ensemble du réseau. Ces jours sont retirés des jours attendus de lancement de journée (score de santé, bilans hebdo/mensuel) et du préremplissage des jours ouvrés dans Pour être dans le vert. Dimanches et jours fériés sont déjà déduits automatiquement — inutile de les saisir.</div>
+      <label>Fermetures réseau</label>
+      <div class="hint">Kippour ou toute autre fermeture du réseau : pour tous les pays, ou pour un pays seulement (jour férié local par exemple). Ces jours sont retirés des jours attendus de lancement de journée (score de santé, bilans hebdo/mensuel) et du préremplissage des jours ouvrés dans Pour être dans le vert. Dimanches et jours fériés sont déjà déduits automatiquement — inutile de les saisir.</div>
       <div><label>Intitulé</label><input type="text" id="ferm-intitule" placeholder="ex. Kippour 2027" maxlength="120"></div>
+      <div><label>Pays concerné</label><select id="ferm-pays"><option value="">Tous les pays</option><option value="FRANCE">France</option><option value="ESPAGNE">Espagne</option><option value="ISRAEL">Israël</option><option value="ROYAUME-UNI">Royaume-Uni</option><option value="IRLANDE">Irlande</option><option value="BELGIQUE">Belgique</option><option value="LUXEMBOURG">Luxembourg</option><option value="SUISSE">Suisse</option><option value="CANADA">Canada</option></select></div>
       <div class="ferm-grid">
         <div><label>Date de début</label><input type="date" id="ferm-date"></div>
         <div><label>Nb de jours</label><input type="number" id="ferm-nb" value="1" min="1" max="31"></div>
@@ -712,6 +713,7 @@ function fmtDateFr(iso) {
 }
 function escHtml(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
+const PAYS_LIBELLES = { FRANCE: 'France', ESPAGNE: 'Espagne', ISRAEL: 'Israël', 'ROYAUME-UNI': 'Royaume-Uni', IRLANDE: 'Irlande', BELGIQUE: 'Belgique', LUXEMBOURG: 'Luxembourg', SUISSE: 'Suisse', CANADA: 'Canada' };
 function renderFermetures(list) {
   const el = document.getElementById('ferm-list');
   if (!list.length) { el.innerHTML = '<div class="hint">Aucune fermeture enregistrée.</div>'; return; }
@@ -720,6 +722,7 @@ function renderFermetures(list) {
     const n = parseInt(f.nb_jours, 10) || 1;
     const [y, m, d] = f.date_debut.split('-').map(Number);
     const fin = new Date(Date.UTC(y, m - 1, d + n - 1)).toISOString().slice(0, 10);
+    const paysLib = f.pays ? ' · ' + escHtml(PAYS_LIBELLES[f.pays] || f.pays) : '';
     const dates = n > 1 ? 'du ' + fmtDateFr(f.date_debut) + ' au ' + fmtDateFr(fin) + ' (' + n + ' j)' : fmtDateFr(f.date_debut);
     return '<div class="ferm-item' + (fin < today ? ' passee' : '') + '"><div><div>' + escHtml(f.intitule) + '</div><div class="ferm-dates">' + dates + '</div></div>'
       + '<button type="button" onclick="supprimerFermeture(' + f.id + ')" aria-label="Supprimer">🗑️</button></div>';
@@ -759,10 +762,11 @@ async function ajouterFermeture() {
   btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Ajout…';
   try {
     afficherErreurFermeture('');
-    await appelFermetures({ intitule, date_debut, nb_jours });
+    await appelFermetures({ intitule, date_debut, nb_jours, pays: document.getElementById('ferm-pays').value });
     document.getElementById('ferm-intitule').value = '';
     document.getElementById('ferm-date').value = '';
     document.getElementById('ferm-nb').value = '1';
+    document.getElementById('ferm-pays').value = '';
   } catch (e) { afficherErreurFermeture(e.message || String(e)); }
   finally { btn.disabled = false; btn.textContent = 'Ajouter la fermeture'; }
 }
