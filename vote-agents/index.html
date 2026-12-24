@@ -57,7 +57,19 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 let C=null,choix=[],idee='';
 // Un identifiant par téléphone : revoter remplace le vote précédent au lieu de l'ajouter
 function vid(){try{let v=localStorage.getItem('vote_agents_vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/[^A-Za-z0-9_-]/g,'');localStorage.setItem('vote_agents_vid',v)}return v}catch(e){return 'anon'+Math.random().toString(36).slice(2)+Date.now().toString(36)}}
-async function api(path,opt){const r=await fetch(RELAY+'/vote-agents/'+path,opt);let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.ok===false)throw new Error(j.error||('Erreur '+r.status));return j}
+async function api(path,opt){
+  // Nouvelles tentatives automatiques (réseau saturé, 5xx, 429) : le vote est un « upsert », le renvoyer est sans risque.
+  const essais=5;let derniere;
+  for(let i=1;i<=essais;i++){
+    try{
+      const r=await fetch(RELAY+'/vote-agents/'+path,opt);let j={};try{j=await r.json()}catch(e){}
+      if(r.status===429||r.status>=500){derniere=new Error('Serveur occupé, nouvelle tentative…');}
+      else{if(!r.ok||j.ok===false)throw Object.assign(new Error(j.error||('Erreur '+r.status)),{definitif:true});return j}
+    }catch(e){if(e.definitif)throw e;derniere=e.name==='TypeError'?new Error('Connexion instable, réessaie dans un instant.'):e}
+    if(i<essais)await new Promise(ok=>setTimeout(ok,400*i*i+Math.random()*600));
+  }
+  throw derniere;
+}
 async function init(){
   if(!KEY){app.innerHTML='<div class="err">Lien incomplet : scanne à nouveau le QR code affiché à l’écran.</div>';return}
   try{C=await api('config?k='+encodeURIComponent(KEY))}catch(e){app.innerHTML='<div class="err">'+esc(e.message)+'</div>';return}
